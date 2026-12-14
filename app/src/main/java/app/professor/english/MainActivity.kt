@@ -1,0 +1,166 @@
+package app.professor.english
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+open class MainActivity : AppCompatActivity() {
+
+    lateinit var web: WebView
+    lateinit var bridge: Bridge
+    private var cameraUri: Uri? = null
+    private var pendingListenLang: String? = null
+
+    open fun startRoute(): String {
+        val r = intent?.getStringExtra("route") ?: ""
+        intent?.removeExtra("route")
+        return r
+    }
+
+    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        val lang = pendingListenLang
+        pendingListenLang = null
+        if (ok && lang != null) bridge.startListening(lang)
+        else bridge.js("window.__speech && window.__speech('error','permission')")
+    }
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = cameraUri
+        if (!ok || uri == null) {
+            bridge.js("window.__camera && window.__camera(null)")
+            return@registerForActivityResult
+        }
+        try {
+            val image = InputImage.fromFilePath(this, uri)
+            val labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
+            labeler.process(image)
+                .addOnSuccessListener { labels ->
+                    val arr = JSONArray()
+                    for (l in labels.sortedByDescending { it.confidence }.take(6)) {
+                        arr.put(JSONObject().put("text", l.text).put("conf", l.confidence.toDouble()))
+                    }
+                    bridge.js("window.__camera && window.__camera(" + JSONObject.quote(arr.toString()) + ")")
+                }
+                .addOnFailureListener {
+                    bridge.js("window.__camera && window.__camera('[]')")
+                }
+        } catch (e: Exception) {
+            bridge.js("window.__camera && window.__camera('[]')")
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.parseColor("#0F172A")
+        window.navigationBarColor = Color.parseColor("#0F172A")
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        web = WebView(this)
+        web.setBackgroundColor(Color.parseColor("#0F172A"))
+        setContentView(web)
+        bridge = Bridge(this)
+
+        val s = web.settings
+        s.javaScriptEnabled = true
+        s.domStorageEnabled = true
+        s.allowFileAccess = true
+        s.mediaPlaybackRequiresUserGesture = false
+        s.textZoom = 100
+        web.webChromeClient = WebChromeClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                if (url != null && (url.startsWith("http") || url.startsWith("tg:"))) {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
+                    return true
+                }
+                return false
+            }
+        }
+        web.addJavascriptInterface(bridge, "Android")
+        web.loadUrl("file:///android_asset/www/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                web.evaluateJavascript("(window.__back && window.__back()) ? 'y' : 'n'") { r ->
+                    if (r == null || !r.contains("y")) onExitBack()
+                }
+            }
+        })
+    }
+
+    open fun onExitBack() { finish() }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val r = intent.getStringExtra("route") ?: return
+        intent.removeExtra("route")
+        bridge.js("window.__route && window.__route(" + JSONObject.quote(r) + ")")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::bridge.isInitialized) bridge.js("window.__resume && window.__resume()")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::bridge.isInitialized) bridge.stopAll()
+    }
+
+    override fun onDestroy() {
+        if (::bridge.isInitialized) bridge.shutdown()
+        super.onDestroy()
+    }
+
+    fun requestListen(lang: String) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            bridge.startListening(lang)
+        } else {
+            pendingListenLang = lang
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    fun openCamera() {
+        try {
+            val dir = File(cacheDir, "images").apply { mkdirs() }
+            val f = File(dir, "camera.jpg")
+            val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+            cameraUri = uri
+            takePicture.launch(uri)
+        } catch (e: Exception) {
+            bridge.js("window.__camera && window.__camera(null)")
+        }
+    }
+}
