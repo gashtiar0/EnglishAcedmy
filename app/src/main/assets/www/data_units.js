@@ -1,0 +1,453 @@
+// Course units — dialogue-first. Each unit: dialogue (sentences in context), extra key phrases, and words.
+// d: [speaker(0|1), English, Kurdish]   p: [English, Kurdish]   w: [English, Kurdish, emoji]
+window.LEVELS = [
+  { id: 'A1', name: 'سەرەتایی', color: '#22C55E', desc: 'یەکەم هەنگاوەکان: خۆناساندن و ژیانی ڕۆژانە' },
+  { id: 'A2', name: 'بنەڕەتی', color: '#06B6D4', desc: 'گەشت، کڕین و ڕابردوو' },
+  { id: 'B1', name: 'ناوەند', color: '#3B82F6', desc: 'کار، هەست و پلانەکان' },
+  { id: 'B2', name: 'سەرووی ناوەند', color: '#8B5CF6', desc: 'گفتوگۆ و بیروڕا دەربڕین' },
+  { id: 'C1', name: 'پێشکەوتوو', color: '#EC4899', desc: 'زمانی پیشەیی و ئاکادیمی' },
+  { id: 'C2', name: 'شارەزا', color: '#F59E0B', desc: 'وەک خاوەن زمان قسە بکە' }
+];
+
+window.UNITS = [
+// ================= A1 =================
+{ id: 'a1-1', level: 'A1', icon: '👋', title: 'سڵاو و خۆناساندن', who: ['Sara', 'Azad'],
+  tip: 'ئەمریکییەکان زۆرجار لە جیاتی Hello دەڵێن Hi یان Hey. وەڵامی How are you? هەمیشە کورتە: Good, thanks!',
+  d: [
+    [0, 'Hi! I\'m Sara. What\'s your name?', 'سڵاو! من سارام. ناوت چییە؟'],
+    [1, 'Hi Sara, I\'m Azad. Nice to meet you.', 'سڵاو سارا، من ئازادم. خۆشحاڵم بە ناسینت.'],
+    [0, 'Nice to meet you too. Where are you from?', 'منیش خۆشحاڵم بە ناسینت. خەڵکی کوێیت؟'],
+    [1, 'I\'m from Erbil, in Kurdistan.', 'من خەڵکی هەولێرم، لە کوردستان.'],
+    [0, 'Cool! How are you today?', 'جوانە! ئەمڕۆ چۆنیت؟'],
+    [1, 'I\'m good, thanks. And you?', 'باشم، سوپاس. ئەی تۆ؟'],
+    [0, 'I\'m great. See you later!', 'زۆر باشم. دواتر دەتبینمەوە!'],
+    [1, 'Bye! Have a nice day.', 'خوات لەگەڵ! ڕۆژێکی خۆشت هەبێت.']
+  ],
+  p: [
+    ['Good morning!', 'بەیانیت باش!'], ['Good night!', 'شەوت باش!'],
+    ['My name is Azad.', 'ناوم ئازادە.'], ['How old are you?', 'تەمەنت چەندە؟'],
+    ['I am twenty years old.', 'تەمەنم بیست ساڵە.'], ['Thank you very much.', 'زۆر سوپاس.']
+  ],
+  w: [['hello', 'سڵاو', '👋'], ['name', 'ناو', '🏷️'], ['friend', 'هاوڕێ', '🤝'], ['thanks', 'سوپاس', '🙏'],
+      ['morning', 'بەیانی', '🌅'], ['night', 'شەو', '🌙'], ['from', 'لە / خەڵکی', '📍'], ['nice', 'خۆش / جوان', '😊']]
+},
+{ id: 'a1-2', level: 'A1', icon: '👨‍👩‍👧', title: 'خێزان', who: ['Lana', 'Mike'],
+  tip: 'لە کوردیدا «ئەو» بۆ کوڕ و کچ یەکە، بەڵام لە ئینگلیزیدا بۆ نێر he و بۆ مێ she دەڵێیت. ئاگاداری ئەمە بە!',
+  d: [
+    [1, 'Do you have a big family?', 'خێزانێکی گەورەت هەیە؟'],
+    [0, 'Yes, I have two brothers and one sister.', 'بەڵێ، دوو برا و خوشکێکم هەیە.'],
+    [1, 'What does your father do?', 'باوکت چ کارێک دەکات؟'],
+    [0, 'He is a teacher. My mother is a doctor.', 'ئەو مامۆستایە. دایکم دکتۆرە.'],
+    [1, 'How old is your sister?', 'خوشکەکەت تەمەنی چەندە؟'],
+    [0, 'She is ten. She is very funny.', 'ئەو دە ساڵە. زۆر قسەخۆشە.'],
+    [1, 'I have one brother. He lives in New York.', 'من برایەکم هەیە. لە نیویۆرک دەژی.'],
+    [0, 'Wow, that\'s far!', 'واو، ئەوە دوورە!']
+  ],
+  p: [['This is my mother.', 'ئەمە دایکمە.'], ['I love my family.', 'خێزانەکەم خۆشدەوێت.'],
+      ['He is my uncle.', 'ئەو مامە / خاڵمە.'], ['Are you married?', 'هاوسەرگیریت کردووە؟'],
+      ['I have two children.', 'دوو منداڵم هەیە.'], ['We live together.', 'پێکەوە دەژین.']],
+  w: [['father', 'باوک', '👨'], ['mother', 'دایک', '👩'], ['brother', 'برا', '👦'], ['sister', 'خوشک', '👧'],
+      ['son', 'کوڕ', '👶'], ['daughter', 'کچ', '👧'], ['grandmother', 'داپیرە', '👵'], ['family', 'خێزان', '👨‍👩‍👧']]
+},
+{ id: 'a1-3', level: 'A1', icon: '🕒', title: 'ژمارە و کات', who: ['Dana', 'Emma'],
+  tip: 'بۆ پرسیاری کات بڵێ What time is it? بۆ وەڵامیش: It\'s three o\'clock یان It\'s 3:30 (three thirty).',
+  d: [
+    [0, 'Excuse me, what time is it?', 'ببورە، کاتژمێر چەندە؟'],
+    [1, 'It\'s ten thirty.', 'دە و نیوە.'],
+    [0, 'Oh no, I\'m late! My class starts at ten.', 'ئای، دواکەوتووم! وانەکەم دە دەست پێدەکات.'],
+    [1, 'Don\'t worry. The bus comes in five minutes.', 'خەمت نەبێت. پاسەکە پێنج خولەکی تر دێت.'],
+    [0, 'How much is the ticket?', 'بلیتەکە بە چەندە؟'],
+    [1, 'It\'s two dollars.', 'دوو دۆلارە.'],
+    [0, 'Thank you so much!', 'زۆر سوپاس!'],
+    [1, 'You\'re welcome.', 'شایەنی نییە.']
+  ],
+  p: [['What day is it today?', 'ئەمڕۆ چ ڕۆژێکە؟'], ['Today is Monday.', 'ئەمڕۆ دووشەممەیە.'],
+      ['See you tomorrow.', 'سبەینێ دەتبینم.'], ['I wake up at seven.', 'کاتژمێر حەوت لە خەو هەڵدەستم.'],
+      ['How many?', 'چەند دانە؟'], ['Wait a minute.', 'خولەکێک چاوەڕێ بکە.']],
+  w: [['one', 'یەک', '1️⃣'], ['two', 'دوو', '2️⃣'], ['ten', 'دە', '🔟'], ['hundred', 'سەد', '💯'],
+      ['minute', 'خولەک', '⏱️'], ['hour', 'کاتژمێر', '🕐'], ['today', 'ئەمڕۆ', '📅'], ['tomorrow', 'سبەینێ', '➡️']]
+},
+{ id: 'a1-4', level: 'A1', icon: '🍔', title: 'خواردن و خواردنەوە', who: ['Waiter', 'Hiwa'],
+  tip: 'لە ڕێستۆرانتی ئەمریکی بڵێ I\'d like... یان Can I get...؟ زۆر لە I want مۆدێرنترە.',
+  d: [
+    [0, 'Hi there! Are you ready to order?', 'سڵاو! ئامادەیت داوا بکەیت؟'],
+    [1, 'Yes. Can I get a chicken sandwich, please?', 'بەڵێ. دەتوانم ساندویچی مریشکێک وەربگرم، تکایە؟'],
+    [0, 'Sure. Anything to drink?', 'بێگومان. شتێک بۆ خواردنەوە؟'],
+    [1, 'I\'d like a glass of orange juice.', 'پەرداخێک شەربەتی پرتەقاڵم دەوێت.'],
+    [0, 'Would you like fries with that?', 'سیبزەمینی سوورکراوەشت دەوێت لەگەڵی؟'],
+    [1, 'No, thanks. Just the sandwich.', 'نەخێر، سوپاس. تەنها ساندویچەکە.'],
+    [0, 'Okay. That\'s eight dollars.', 'باشە. دەکاتە هەشت دۆلار.'],
+    [1, 'Here you go.', 'فەرموو.']
+  ],
+  p: [['I\'m hungry.', 'برسیمە.'], ['I\'m thirsty.', 'تینوومە.'],
+      ['The food is delicious.', 'خواردنەکە زۆر بەتامە.'], ['Can I have the check, please?', 'دەتوانم پسوولەکە وەربگرم، تکایە؟'],
+      ['I don\'t eat meat.', 'من گۆشت ناخۆم.'], ['Let\'s have lunch.', 'با نانی نیوەڕۆ بخۆین.']],
+  w: [['bread', 'نان', '🍞'], ['water', 'ئاو', '💧'], ['rice', 'برنج', '🍚'], ['chicken', 'مریشک', '🍗'],
+      ['tea', 'چا', '🍵'], ['apple', 'سێو', '🍎'], ['breakfast', 'نانی بەیانی', '🥞'], ['dinner', 'نانی ئێوارە', '🍽️']]
+},
+{ id: 'a1-5', level: 'A1', icon: '🏙️', title: 'شار و ڕێنمایی', who: ['Tourist', 'Karwan'],
+  tip: 'بۆ پرسیاری ڕێگا بەڕێزانە دەست پێبکە: Excuse me, how do I get to...?',
+  d: [
+    [0, 'Excuse me, how do I get to the Citadel?', 'ببورە، چۆن بگەمە قەڵا؟'],
+    [1, 'Go straight and turn left at the bank.', 'ڕاستەوخۆ بڕۆ و لە بانکەکە بپێچەرەوە بۆ چەپ.'],
+    [0, 'Is it far from here?', 'لێرەوە دوورە؟'],
+    [1, 'No, it\'s about ten minutes on foot.', 'نەخێر، نزیکەی دە خولەک بە پێ.'],
+    [0, 'Is there a good restaurant near it?', 'ڕێستۆرانتێکی باش لە نزیکیەوە هەیە؟'],
+    [1, 'Yes, there\'s one next to the bazaar.', 'بەڵێ، یەکێک لە تەنیشت بازاڕەکە هەیە.'],
+    [0, 'Thanks a lot!', 'زۆر سوپاس!'],
+    [1, 'No problem. Enjoy Erbil!', 'کێشە نییە. چێژ لە هەولێر وەربگرە!']
+  ],
+  p: [['Where is the hospital?', 'نەخۆشخانەکە لە کوێیە؟'], ['Turn right.', 'بپێچەرەوە بۆ ڕاست.'],
+      ['It\'s on your left.', 'لە لای چەپتە.'], ['I\'m lost.', 'ڕێم ون کردووە.'],
+      ['Can you show me on the map?', 'دەتوانیت لەسەر نەخشەکە پیشانم بدەیت؟'], ['Stop here, please.', 'لێرە ڕابوەستە، تکایە.']],
+  w: [['street', 'شەقام', '🛣️'], ['left', 'چەپ', '⬅️'], ['right', 'ڕاست', '➡️'], ['near', 'نزیک', '📍'],
+      ['far', 'دوور', '🗺️'], ['bank', 'بانک', '🏦'], ['market', 'بازاڕ', '🛒'], ['car', 'ئۆتۆمبێل', '🚗']]
+},
+// ================= A2 =================
+{ id: 'a2-1', level: 'A2', icon: '⏰', title: 'ڕۆتینی ڕۆژانە', who: ['Rebin', 'Kate'],
+  tip: 'بۆ کاری ڕۆژانە present simple بەکاربهێنە. لەگەڵ he/she/it پیتی s زیاد بکە: He works, She goes.',
+  d: [
+    [1, 'What time do you usually get up?', 'زۆرجار کاتژمێر چەند هەڵدەستیت؟'],
+    [0, 'I get up at six thirty every day.', 'هەموو ڕۆژێک شەش و نیو هەڵدەستم.'],
+    [1, 'That\'s early! What do you do after that?', 'ئەوە زووە! دوای ئەوە چی دەکەیت؟'],
+    [0, 'I take a shower and have breakfast.', 'خۆم دەشۆم و نانی بەیانی دەخۆم.'],
+    [1, 'How do you go to work?', 'چۆن دەچیتە سەر کار؟'],
+    [0, 'I usually drive, but sometimes I take a taxi.', 'زۆرجار ئۆتۆمبێل لێدەخوڕم، بەڵام هەندێکجار تاکسی دەگرم.'],
+    [1, 'What do you do in the evening?', 'ئێواران چی دەکەیت؟'],
+    [0, 'I study English for ten minutes and watch TV.', 'دە خولەک ئینگلیزی دەخوێنم و تەماشای تەلەفزیۆن دەکەم.']
+  ],
+  p: [['I never drink coffee at night.', 'هەرگیز شەوان قاوە ناخۆمەوە.'], ['She always goes to the gym.', 'ئەو هەمیشە دەچێتە هۆڵی وەرزش.'],
+      ['I go to bed at eleven.', 'کاتژمێر یازدە دەخەوم.'], ['He works from home.', 'ئەو لە ماڵەوە کار دەکات.'],
+      ['On weekends, I visit my parents.', 'لە پشووی هەفتەدا سەردانی دایک و باوکم دەکەم.']],
+  w: [['usually', 'زۆرجار', '🔁'], ['always', 'هەمیشە', '♾️'], ['never', 'هەرگیز', '🚫'], ['sometimes', 'هەندێکجار', '🎲'],
+      ['shower', 'خۆشوشتن', '🚿'], ['work', 'کار', '💼'], ['weekend', 'پشووی هەفتە', '🏖️'], ['early', 'زوو', '🌄']]
+},
+{ id: 'a2-2', level: 'A2', icon: '🛍️', title: 'کڕین', who: ['Clerk', 'Shilan'],
+  tip: 'لە فرۆشگاکانی ئەمریکا کاتێک دەڵێن Can I help you? و تەنها سەیر دەکەیت، بڵێ I\'m just looking, thanks.',
+  d: [
+    [0, 'Hi! Can I help you find something?', 'سڵاو! دەتوانم یارمەتیت بدەم شتێک بدۆزیتەوە؟'],
+    [1, 'Yes, I\'m looking for a winter jacket.', 'بەڵێ، بەدوای چاکەتێکی زستانەدا دەگەڕێم.'],
+    [0, 'What size do you need?', 'چ قەبارەیەکت پێویستە؟'],
+    [1, 'Medium, please. Do you have it in black?', 'مامناوەند، تکایە. ڕەنگی ڕەشی هەیە؟'],
+    [0, 'Yes, here it is. The fitting room is over there.', 'بەڵێ، ئەوەتا. ژووری تاقیکردنەوە لەوێیە.'],
+    [1, 'It fits well. How much is it?', 'باش لەبەرمە. نرخی چەندە؟'],
+    [0, 'It\'s sixty dollars, but it\'s on sale today: forty-five.', 'شەست دۆلارە، بەڵام ئەمڕۆ داشکاندنی هەیە: چل و پێنج.'],
+    [1, 'Great, I\'ll take it. Can I pay by card?', 'نایابە، دەیبەم. دەتوانم بە کارت پارە بدەم؟']
+  ],
+  p: [['It\'s too expensive.', 'زۆر گرانە.'], ['Do you have a smaller size?', 'قەبارەیەکی بچووکترت هەیە؟'],
+      ['I\'m just looking, thanks.', 'تەنها سەیر دەکەم، سوپاس.'], ['Can I try it on?', 'دەتوانم تاقی بکەمەوە؟'],
+      ['Can I get a discount?', 'دەتوانم داشکاندنێک وەربگرم؟']],
+  w: [['cheap', 'هەرزان', '🪙'], ['expensive', 'گران', '💎'], ['size', 'قەبارە', '📏'], ['price', 'نرخ', '🏷️'],
+      ['shirt', 'کراس', '👕'], ['shoes', 'پێڵاو', '👟'], ['sale', 'داشکاندن', '🔖'], ['pay', 'پارەدان', '💳']]
+},
+{ id: 'a2-3', level: 'A2', icon: '✈️', title: 'گەشت و فڕۆکەخانە', who: ['Officer', 'Bawan'],
+  tip: 'لە فڕۆکەخانە وەڵامەکانت کورت و ڕوون بن. پاسپۆرتەکەت ئامادە بێت و پێکەنینیش لەبیر مەکە 🙂',
+  d: [
+    [0, 'Good morning. Passport, please.', 'بەیانیت باش. پاسپۆرت، تکایە.'],
+    [1, 'Here you are.', 'فەرموو.'],
+    [0, 'What\'s the purpose of your visit?', 'مەبەستی سەردانەکەت چییە؟'],
+    [1, 'I\'m here on vacation.', 'بۆ پشوو هاتووم.'],
+    [0, 'How long are you staying?', 'چەند دەمێنیتەوە؟'],
+    [1, 'Two weeks. I\'m staying at a hotel downtown.', 'دوو هەفتە. لە ئوتێلێک لە ناوەڕاستی شار دەمێنمەوە.'],
+    [0, 'Do you have anything to declare?', 'شتێکت هەیە ڕایبگەیەنیت؟'],
+    [1, 'No, just clothes and gifts.', 'نەخێر، تەنها جل و دیاری.']
+  ],
+  p: [['Where is gate 12?', 'دەروازەی ١٢ لە کوێیە؟'], ['My flight is delayed.', 'گەشتەکەم دواکەوتووە.'],
+      ['I lost my luggage.', 'جانتاکانم ون کردووە.'], ['A window seat, please.', 'کورسییەکی تەنیشت پەنجەرە، تکایە.'],
+      ['I have a reservation.', 'حجزم هەیە.']],
+  w: [['passport', 'پاسپۆرت', '🛂'], ['flight', 'گەشتی ئاسمانی', '✈️'], ['ticket', 'بلیت', '🎫'], ['luggage', 'جانتا', '🧳'],
+      ['hotel', 'ئوتێل', '🏨'], ['vacation', 'پشوو', '🏝️'], ['gate', 'دەروازە', '🚪'], ['visa', 'ڤیزا', '📄']]
+},
+{ id: 'a2-4', level: 'A2', icon: '📖', title: 'ڕابردوو: هەفتەی ڕابردوو', who: ['Aram', 'Lisa'],
+  tip: 'بۆ ڕابردوو زۆربەی فرمانەکان ed وەردەگرن (worked)، بەڵام هەندێکیان نائاساین: go → went، eat → ate.',
+  d: [
+    [1, 'Hey Aram! How was your weekend?', 'سڵاو ئارام! پشووی هەفتەکەت چۆن بوو؟'],
+    [0, 'It was amazing. I went to Duhok with my friends.', 'نایاب بوو. لەگەڵ هاوڕێکانم چووم بۆ دهۆک.'],
+    [1, 'Nice! What did you do there?', 'جوانە! لەوێ چیتان کرد؟'],
+    [0, 'We visited a waterfall and had a picnic.', 'سەردانی تاڤگەیەکمان کرد و سەیرانمان کرد.'],
+    [1, 'Did you take any pictures?', 'هیچ وێنەیەکت گرت؟'],
+    [0, 'Yes, a lot! Look at this one.', 'بەڵێ، زۆر! سەیری ئەمە بکە.'],
+    [1, 'Wow, it\'s beautiful. I stayed home and watched movies.', 'واو، جوانە. من لە ماڵەوە مامەوە و فیلمم بینی.'],
+    [0, 'That sounds relaxing too!', 'ئەوەش پشوودەرە!']
+  ],
+  p: [['I didn\'t sleep well last night.', 'دوێنێ شەو باش نەخەوتم.'], ['Where did you go?', 'بۆ کوێ چوویت؟'],
+      ['I saw him yesterday.', 'دوێنێ بینیم.'], ['We had a great time.', 'کاتێکی زۆر خۆشمان بەسەربرد.'],
+      ['It was very cold.', 'زۆر سارد بوو.']],
+  w: [['yesterday', 'دوێنێ', '⬅️'], ['last week', 'هەفتەی ڕابردوو', '🗓️'], ['went', 'چوو (ڕابردووی go)', '🚶'], ['saw', 'بینی (ڕابردووی see)', '👀'],
+      ['ate', 'خواردی (ڕابردووی eat)', '🍽️'], ['bought', 'کڕی (ڕابردووی buy)', '🛍️'], ['waterfall', 'تاڤگە', '🏞️'], ['picture', 'وێنە', '📸']]
+},
+// ================= B1 =================
+{ id: 'b1-1', level: 'B1', icon: '💼', title: 'چاوپێکەوتنی کار', who: ['Manager', 'Zhiyar'],
+  tip: 'لە چاوپێکەوتندا بە نموونە قسە بکە: «I\'m organized. For example, I...». ئەمریکییەکان حەز لە نموونەی ڕاستەقینە دەکەن.',
+  d: [
+    [0, 'Thanks for coming in. Tell me a little about yourself.', 'سوپاس بۆ هاتنت. کەمێک باسی خۆتم بۆ بکە.'],
+    [1, 'Sure. I graduated in engineering and I\'ve worked for three years.', 'بێگومان. لە ئەندازیاری دەرچووم و سێ ساڵە کار دەکەم.'],
+    [0, 'Why do you want to work with us?', 'بۆچی دەتەوێت لەگەڵ ئێمە کار بکەیت؟'],
+    [1, 'Your company is growing, and I want to grow with it.', 'کۆمپانیاکەتان گەشە دەکات، منیش دەمەوێت لەگەڵیدا گەشە بکەم.'],
+    [0, 'What is your biggest strength?', 'گەورەترین خاڵی بەهێزت چییە؟'],
+    [1, 'I\'m a fast learner, and I work well in a team.', 'خێرا فێر دەبم و لە تیمدا باش کار دەکەم.'],
+    [0, 'Where do you see yourself in five years?', 'لە پێنج ساڵی داهاتوودا خۆت لە کوێ دەبینیت؟'],
+    [1, 'I hope to lead a team and take on bigger projects.', 'هیوادارم تیمێک بەڕێوەببەم و پڕۆژەی گەورەتر وەربگرم.']
+  ],
+  p: [['I have experience in sales.', 'ئەزموونم لە فرۆشتندا هەیە.'], ['I\'m available to start next month.', 'دەتوانم مانگی داهاتوو دەست پێبکەم.'],
+      ['Could you tell me more about the role?', 'دەتوانیت زیاتر باسی ئەم پۆستەم بۆ بکەیت؟'], ['I\'m good at solving problems.', 'لە چارەسەرکردنی کێشەدا باشم.'],
+      ['What are the working hours?', 'کاتژمێرەکانی کار چۆنن؟']],
+  w: [['experience', 'ئەزموون', '📈'], ['salary', 'مووچە', '💵'], ['skills', 'لێهاتوویی', '🛠️'], ['team', 'تیم', '👥'],
+      ['manager', 'بەڕێوەبەر', '🧑‍💼'], ['interview', 'چاوپێکەوتن', '🎤'], ['resume', 'سیڤی', '📄'], ['hire', 'دامەزراندن', '🤝']]
+},
+{ id: 'b1-2', level: 'B1', icon: '❤️', title: 'هەست و بیروڕا', who: ['Nali', 'Josh'],
+  tip: 'بۆ دەربڕینی بیروڕا تەنها I think بەکارمەهێنە. ئەمانەش بەکاربهێنە: In my opinion، I feel like، Honestly.',
+  d: [
+    [1, 'You look a bit down today. Are you okay?', 'ئەمڕۆ کەمێک دڵتەنگ دیاریت. باشیت؟'],
+    [0, 'Honestly, I\'m stressed about my exams.', 'ڕاستییەکەی، بەهۆی تاقیکردنەوەکانمەوە فشارم لەسەرە.'],
+    [1, 'I know how you feel. When are they?', 'دەزانم چ هەستێکت هەیە. کەین؟'],
+    [0, 'Next week. I feel like I\'m not ready.', 'هەفتەی داهاتوو. هەست دەکەم ئامادە نیم.'],
+    [1, 'In my opinion, you should make a study plan.', 'بە بۆچوونی من، پێویستە پلانێکی خوێندن دابنێیت.'],
+    [0, 'That\'s a good idea. Can you help me?', 'بیرۆکەیەکی باشە. دەتوانیت یارمەتیم بدەیت؟'],
+    [1, 'Of course! We can study together tomorrow.', 'بێگومان! دەتوانین سبەینێ پێکەوە بخوێنین.'],
+    [0, 'Thanks, I feel better already.', 'سوپاس، ئێستا هەست بە باشتری دەکەم.']
+  ],
+  p: [['I\'m so excited!', 'زۆر بە پەرۆشم!'], ['I\'m worried about him.', 'نیگەرانی ئەوم.'],
+      ['I agree with you.', 'هاوڕام لەگەڵت.'], ['I don\'t think so.', 'وا بیر ناکەمەوە.'],
+      ['That makes me happy.', 'ئەوە دڵخۆشم دەکات.']],
+  w: [['happy', 'دڵخۆش', '😀'], ['sad', 'دڵتەنگ', '😢'], ['angry', 'تووڕە', '😠'], ['tired', 'ماندوو', '😴'],
+      ['worried', 'نیگەران', '😟'], ['proud', 'شانازی', '🦁'], ['opinion', 'بیروڕا', '💭'], ['agree', 'هاوڕابوون', '👍']]
+},
+{ id: 'b1-3', level: 'B1', icon: '🏥', title: 'لای دکتۆر', who: ['Doctor', 'Ronak'],
+  tip: 'بۆ وەسفکردنی ئازار بڵێ I have a + نەخۆشی: I have a headache، I have a sore throat.',
+  d: [
+    [0, 'What seems to be the problem?', 'کێشەکە چییە؟'],
+    [1, 'I have a bad headache and a sore throat.', 'سەرێشەیەکی زۆر و گەروو ئێشەم هەیە.'],
+    [0, 'How long have you had these symptoms?', 'چەندە ئەم نیشانانەت هەیە؟'],
+    [1, 'Since Monday. I also have a fever at night.', 'لە دووشەممەوە. شەوانیش تام هەیە.'],
+    [0, 'Let me check your temperature. Open your mouth, please.', 'با پلەی گەرمیت بپشکنم. دەمت بکەرەوە، تکایە.'],
+    [1, 'Is it serious?', 'مەترسیدارە؟'],
+    [0, 'No, it\'s just the flu. Drink lots of water and rest.', 'نەخێر، تەنها هەڵامەتە. ئاوی زۆر بخۆوە و پشوو بدە.'],
+    [1, 'Thank you, doctor.', 'سوپاس، دکتۆر.']
+  ],
+  p: [['I don\'t feel well.', 'هەست بە باشی ناکەم.'], ['My back hurts.', 'پشتم دێشێت.'],
+      ['I need to see a doctor.', 'پێویستە دکتۆر ببینم.'], ['I\'m allergic to penicillin.', 'هەستیاریم بە پەنسلین هەیە.'],
+      ['Call an ambulance!', 'بانگی ئەمبولانس بکە!']],
+  w: [['headache', 'سەرێشە', '🤕'], ['fever', 'تا', '🌡️'], ['medicine', 'دەرمان', '💊'], ['pain', 'ئازار', '⚡'],
+      ['cough', 'کۆکە', '😷'], ['rest', 'پشوو', '🛌'], ['pharmacy', 'دەرمانخانە', '🏪'], ['appointment', 'ژوانی دکتۆر', '📆']]
+},
+{ id: 'b1-4', level: 'B1', icon: '🎯', title: 'پلانی داهاتوو', who: ['Shad', 'Anna'],
+  tip: 'going to بۆ پلانی پێشوەختە، will بۆ بڕیاری کتوپڕ و پێشبینی. I\'m going to travel (پلانم هەیە) / I\'ll help you (ئێستا بڕیارم دا).',
+  d: [
+    [1, 'Do you have any plans for the summer?', 'هیچ پلانێکت بۆ هاوین هەیە؟'],
+    [0, 'Yes! I\'m going to take an English course in London.', 'بەڵێ! دەمەوێت خولێکی ئینگلیزی لە لەندەن ببینم.'],
+    [1, 'That\'s awesome! How long will you stay?', 'ئەوە نایابە! چەند دەمێنیتەوە؟'],
+    [0, 'About two months. I\'m going to live with a host family.', 'نزیکەی دوو مانگ. لەگەڵ خێزانێکی میواندار دەژیم.'],
+    [1, 'I think you\'ll learn a lot.', 'پێموایە زۆر فێر دەبیت.'],
+    [0, 'I hope so. What about you?', 'هیوادارم. ئەی تۆ؟'],
+    [1, 'I\'m not sure yet. Maybe I\'ll visit my grandparents.', 'هێشتا دڵنیا نیم. لەوانەیە سەردانی باپیرە و داپیرەم بکەم.'],
+    [0, 'Sounds nice. I\'ll send you pictures from London!', 'خۆشە. لە لەندەنەوە وێنەت بۆ دەنێرم!']
+  ],
+  p: [['I\'m going to buy a car next year.', 'ساڵی داهاتوو ئۆتۆمبێلێک دەکڕم.'], ['It will rain tomorrow.', 'سبەینێ باران دەبارێت.'],
+      ['I\'ll call you later.', 'دواتر پەیوەندیت پێوە دەکەم.'], ['My dream is to become a pilot.', 'خەونم ئەوەیە ببمە فڕۆکەوان.'],
+      ['I\'m planning to start a business.', 'پلان دادەنێم کارێکی بازرگانی دەست پێبکەم.']],
+  w: [['plan', 'پلان', '🗺️'], ['future', 'داهاتوو', '🔮'], ['dream', 'خەون', '💫'], ['goal', 'ئامانج', '🎯'],
+      ['course', 'خول', '🎓'], ['maybe', 'لەوانەیە', '🤷'], ['hope', 'هیوا', '🌈'], ['decide', 'بڕیاردان', '✅']]
+},
+// ================= B2 =================
+{ id: 'b2-1', level: 'B2', icon: '📱', title: 'تەکنەلۆژیا و سۆشیال میدیا', who: ['Hemn', 'Rachel'],
+  tip: 'بۆ ڕێکخستنی بیروڕا وشەی پەیوەندیدار بەکاربهێنە: On the one hand... on the other hand...، However، That said.',
+  d: [
+    [1, 'How much time do you spend on your phone every day?', 'ڕۆژانە چەند کات لەسەر مۆبایلەکەت بەسەردەبەیت؟'],
+    [0, 'Way too much. Probably five or six hours.', 'زۆر زیاد. لەوانەیە پێنج یان شەش کاتژمێر.'],
+    [1, 'Do you think social media is bad for us?', 'پێتوایە سۆشیال میدیا خراپە بۆمان؟'],
+    [0, 'On the one hand, it keeps us connected. On the other hand, it\'s addictive.', 'لە لایەکەوە، پەیوەندیمان پێکەوە دەهێڵێتەوە. لە لایەکی ترەوە، ئالوودەکەرە.'],
+    [1, 'I agree. I\'ve started limiting my screen time.', 'هاوڕام. دەستم کردووە بە سنووردارکردنی کاتی شاشە.'],
+    [0, 'That\'s smart. Has it made a difference?', 'ئەوە زیرەکانەیە. جیاوازی دروست کردووە؟'],
+    [1, 'Definitely. I sleep better and read more books.', 'بە دڵنیاییەوە. باشتر دەخەوم و کتێبی زیاتر دەخوێنمەوە.'],
+    [0, 'Maybe I should give it a try.', 'لەوانەیە منیش تاقی بکەمەوە.']
+  ],
+  p: [['It depends on how you use it.', 'پەیوەستە بەوەی چۆن بەکاری دەهێنیت.'], ['Technology has changed our lives.', 'تەکنەلۆژیا ژیانمانی گۆڕیوە.'],
+      ['I\'m not a big fan of TikTok.', 'زۆر حەزم لە تیکتۆک نییە.'], ['The battery is dying.', 'باتریەکە خەریکە تەواو دەبێت.'],
+      ['Can you send me the link?', 'دەتوانیت لینکەکەم بۆ بنێریت؟']],
+  w: [['addictive', 'ئالوودەکەر', '📵'], ['device', 'ئامێر', '📱'], ['download', 'داگرتن', '⬇️'], ['privacy', 'تایبەتمەندی کەسی', '🔒'],
+      ['screen', 'شاشە', '🖥️'], ['update', 'نوێکردنەوە', '🔄'], ['connected', 'پەیوەست', '🔗'], ['limit', 'سنووردارکردن', '⛔']]
+},
+{ id: 'b2-2', level: 'B2', icon: '🌍', title: 'ژینگە و کۆمەڵگا', who: ['Goran', 'Emily'],
+  tip: 'بۆ پێشنیارکردن ئەمانە بەکاربهێنە: We should...، Why don\'t we...?، It would be better if...',
+  d: [
+    [1, 'Have you noticed how hot the summers are getting?', 'تێبینیت کردووە هاوینەکان چەندە گەرمتر دەبن؟'],
+    [0, 'Yes, it hit fifty degrees in Baghdad last year.', 'بەڵێ، پار لە بەغدا گەیشتە پەنجا پلە.'],
+    [1, 'Climate change is affecting everyone.', 'گۆڕانی کەشوهەوا کار لە هەمووان دەکات.'],
+    [0, 'We also have a water shortage in Kurdistan.', 'لە کوردستانیش کەمی ئاومان هەیە.'],
+    [1, 'What do you think people should do?', 'پێتوایە خەڵک پێویستە چی بکەن؟'],
+    [0, 'We should plant more trees and stop wasting water.', 'پێویستە درەختی زیاتر بچێنین و ئاو بەفیڕۆ نەدەین.'],
+    [1, 'It would be better if the government invested in solar energy.', 'باشتر دەبوو ئەگەر حکومەت لە وزەی خۆر وەبەرهێنانی بکردایە.'],
+    [0, 'Absolutely. Small changes can make a big difference.', 'بێگومان. گۆڕانی بچووک دەتوانێت جیاوازی گەورە دروست بکات.']
+  ],
+  p: [['Pollution is a serious problem.', 'پیسبوون کێشەیەکی جددییە.'], ['We need to recycle more.', 'پێویستە زیاتر ڕیسایکل بکەین.'],
+      ['Why don\'t we walk instead of driving?', 'بۆچی لە جیاتی ئۆتۆمبێل بە پێ نەڕۆین؟'], ['It\'s everyone\'s responsibility.', 'بەرپرسیارێتی هەمووانە.'],
+      ['The air quality is terrible today.', 'کوالیتی هەوا ئەمڕۆ زۆر خراپە.']],
+  w: [['environment', 'ژینگە', '🌳'], ['pollution', 'پیسبوون', '🏭'], ['climate', 'کەشوهەوا', '🌡️'], ['shortage', 'کەمی', '📉'],
+      ['energy', 'وزە', '⚡'], ['government', 'حکومەت', '🏛️'], ['waste', 'بەفیڕۆدان', '🗑️'], ['solution', 'چارەسەر', '💡']]
+},
+{ id: 'b2-3', level: 'B2', icon: '🗣️', title: 'گفتوگۆ و ناکۆکی', who: ['Kawa', 'Daniel'],
+  tip: 'ئەمریکییەکان بە ڕێزەوە ناکۆک دەبن: I see your point, but...، That\'s true, however... هەرگیز ڕاستەوخۆ مەڵێ You are wrong.',
+  d: [
+    [1, 'I think working from home is better than going to the office.', 'پێموایە کارکردن لە ماڵەوە باشترە لە چوونە نووسینگە.'],
+    [0, 'I see your point, but I miss talking to my coworkers.', 'لە مەبەستت تێدەگەم، بەڵام بیری قسەکردن لەگەڵ هاوکارەکانم دەکەم.'],
+    [1, 'But you save so much time on commuting.', 'بەڵام کاتێکی زۆر لە هاتوچۆدا دەپارێزیت.'],
+    [0, 'That\'s true. However, it\'s hard to focus at home with kids.', 'ڕاستە. بەڵام لە ماڵەوە لەگەڵ منداڵ زەحمەتە سەرنج بدەیت.'],
+    [1, 'Fair enough. Maybe a mix of both is the best option.', 'ڕاستە. لەوانەیە تێکەڵەیەک لە هەردووکیان باشترین بژاردە بێت.'],
+    [0, 'Exactly. Two days at home, three in the office.', 'ڕێک. دوو ڕۆژ لە ماڵەوە، سێ ڕۆژ لە نووسینگە.'],
+    [1, 'I could live with that.', 'دەتوانم قبووڵی بکەم.'],
+    [0, 'See? We actually agree!', 'دەبینیت؟ لە ڕاستیدا هاوڕاین!']
+  ],
+  p: [['I couldn\'t agree more.', 'تەواو هاوڕام.'], ['Let\'s agree to disagree.', 'با ڕێک بکەوین کە ناکۆکین.'],
+      ['That\'s a good point.', 'خاڵێکی باشە.'], ['I\'m not sure I agree.', 'دڵنیا نیم هاوڕا بم.'],
+      ['Could you explain what you mean?', 'دەتوانیت ڕوونی بکەیتەوە مەبەستت چییە؟']],
+  w: [['argument', 'مشتومڕ', '⚔️'], ['point', 'خاڵ / مەبەست', '👉'], ['however', 'بەڵام / هەرچەندە', '↔️'], ['option', 'بژاردە', '🔀'],
+      ['commute', 'هاتوچۆی ڕۆژانە', '🚌'], ['focus', 'سەرنجدان', '🎯'], ['coworker', 'هاوکار', '👩‍💻'], ['compromise', 'ڕێککەوتنی ناوەند', '🤝']]
+},
+{ id: 'b2-4', level: 'B2', icon: '🏨', title: 'سکاڵا و چارەسەر', who: ['Receptionist', 'Soran'],
+  tip: 'بۆ سکاڵا بە ئارامی دەست پێبکە: I\'m afraid there\'s a problem with... ئەم شێوەیە زۆر باشتر کار دەکات لە تووڕەیی.',
+  d: [
+    [0, 'Good evening. How can I help you?', 'ئێوارەت باش. چۆن یارمەتیت بدەم؟'],
+    [1, 'I\'m afraid there\'s a problem with my room.', 'بەداخەوە کێشەیەک لە ژوورەکەمدا هەیە.'],
+    [0, 'I\'m sorry to hear that. What\'s wrong?', 'ببورە بۆ بیستنی ئەوە. چی هەڵەیە؟'],
+    [1, 'The air conditioner isn\'t working, and it\'s really hot.', 'سپلیتەکە کار ناکات، زۆریش گەرمە.'],
+    [0, 'I apologize. I\'ll send someone to fix it right away.', 'داوای لێبوردن دەکەم. یەکسەر کەسێک دەنێرم چاکی بکاتەوە.'],
+    [1, 'Could I change rooms instead? I\'m very tired.', 'دەتوانم لە جیاتی ئەوە ژوور بگۆڕم؟ زۆر ماندووم.'],
+    [0, 'Of course. I\'ll upgrade you to a suite at no extra cost.', 'بێگومان. بەبێ تێچووی زیادە دەتگوازمەوە بۆ سوێتێک.'],
+    [1, 'That\'s very kind of you. Thank you.', 'زۆر بەڕێزیت. سوپاس.']
+  ],
+  p: [['This is not what I ordered.', 'ئەمە ئەوە نییە کە داوام کرد.'], ['I\'d like a refund.', 'دەمەوێت پارەکەم بگەڕێنرێتەوە.'],
+      ['Can I speak to the manager?', 'دەتوانم قسە لەگەڵ بەڕێوەبەر بکەم؟'], ['It\'s been broken for two days.', 'دوو ڕۆژە شکاوە.'],
+      ['I appreciate your help.', 'سوپاسی یارمەتییەکەت دەکەم.']],
+  w: [['complaint', 'سکاڵا', '📢'], ['refund', 'گەڕاندنەوەی پارە', '💸'], ['broken', 'شکاو / تێکچوو', '🔧'], ['apologize', 'داوای لێبوردن', '🙇'],
+      ['fix', 'چاککردنەوە', '🛠️'], ['instead', 'لە جیاتی', '🔁'], ['upgrade', 'بەرزکردنەوە', '⬆️'], ['receipt', 'پسوولە', '🧾']]
+},
+// ================= C1 =================
+{ id: 'c1-1', level: 'C1', icon: '📊', title: 'کۆبوونەوەی کار', who: ['Director', 'Shwan'],
+  tip: 'لە کۆبوونەوەی پیشەییدا ئەمانە بەکاربهێنە: Let\'s move on to...، To sum up...، Can I just jump in here?',
+  d: [
+    [0, 'Let\'s get started. Shwan, could you walk us through the quarterly results?', 'با دەست پێبکەین. شوان، دەتوانیت ئەنجامەکانی ئەم چارەکەمان بۆ ڕوون بکەیتەوە؟'],
+    [1, 'Certainly. Overall, sales rose by twelve percent compared to last quarter.', 'بێگومان. بە گشتی، فرۆشتن بە ڕێژەی دوازدە لە سەد بەرزبووەوە بە بەراورد لەگەڵ چارەکی پێشوو.'],
+    [0, 'That\'s impressive. What drove the growth?', 'ئەوە سەرنجڕاکێشە. چی بووە هۆی ئەم گەشەیە؟'],
+    [1, 'Mainly our new online campaign, which exceeded expectations.', 'بە شێوەیەکی سەرەکی کەمپەینە ئۆنلاینە نوێیەکەمان، کە لە چاوەڕوانییەکان زیاتر بوو.'],
+    [0, 'Were there any challenges we should be aware of?', 'هیچ ئاستەنگێک هەبوو کە پێویست بێت ئاگاداری بین؟'],
+    [1, 'Shipping costs went up, so our margins were slightly lower.', 'تێچووی گواستنەوە بەرزبووەوە، بۆیە قازانجەکەمان کەمێک کەمتر بوو.'],
+    [0, 'Noted. Let\'s follow up on that next week.', 'تێبینی کرا. با هەفتەی داهاتوو بەدواداچوونی بۆ بکەین.'],
+    [1, 'Sounds good. I\'ll prepare a detailed report.', 'باشە. ڕاپۆرتێکی وردەکاری ئامادە دەکەم.']
+  ],
+  p: [['Let\'s move on to the next item.', 'با بڕۆینە سەر خاڵی داهاتوو.'], ['To sum up, we\'re on track.', 'بە کورتی، لەسەر ڕێگای دروستین.'],
+      ['Can I just jump in here?', 'دەتوانم لێرەدا قسەیەک بکەم؟'], ['Let\'s touch base on Friday.', 'با هەینی پەیوەندی بکەینەوە.'],
+      ['I\'ll get back to you on that.', 'سەبارەت بەوە دواتر وەڵامت دەدەمەوە.']],
+  w: [['quarterly', 'چارەکی ساڵ', '📅'], ['growth', 'گەشە', '📈'], ['campaign', 'کەمپەین', '📣'], ['exceed', 'تێپەڕاندن', '🚀'],
+      ['margin', 'ڕێژەی قازانج', '💹'], ['deadline', 'دواوادە', '⏳'], ['agenda', 'خشتەی کار', '📋'], ['follow up', 'بەدواداچوون', '🔎']]
+},
+{ id: 'c1-2', level: 'C1', icon: '🎓', title: 'زمانی ئاکادیمی و پێشکەشکردن', who: ['Professor', 'Avan'],
+  tip: 'لە پێشکەشکردندا ڕێنمایی گوێگر بکە: First, I\'ll outline... Then I\'ll discuss... Finally... ئەمە پێشکەشکردنەکەت ڕێکوپێک دەکات.',
+  d: [
+    [1, 'Good afternoon, everyone. Today I\'d like to talk about renewable energy in Iraq.', 'ئێوارەتان باش. ئەمڕۆ دەمەوێت باسی وزەی نوێبووەوە لە عێراق بکەم.'],
+    [1, 'First, I\'ll outline the current situation. Then I\'ll discuss possible solutions.', 'سەرەتا، دۆخی ئێستا ڕوون دەکەمەوە. پاشان باسی چارەسەرە گونجاوەکان دەکەم.'],
+    [0, 'Could you clarify what you mean by "renewable"?', 'دەتوانیت ڕوونی بکەیتەوە مەبەستت لە «نوێبووەوە» چییە؟'],
+    [1, 'Sure. It refers to energy that comes from sources that don\'t run out, like the sun and wind.', 'بێگومان. مەبەست لێی ئەو وزەیەیە کە لە سەرچاوەیەکەوە دێت کە تەواو نابێت، وەک خۆر و با.'],
+    [0, 'What evidence supports your argument?', 'چ بەڵگەیەک پشتگیری لە بۆچوونەکەت دەکات؟'],
+    [1, 'According to recent studies, solar power could cover a significant share of demand.', 'بەپێی توێژینەوە نوێیەکان، وزەی خۆر دەتوانێت بەشێکی بەرچاوی پێداویستی پڕ بکاتەوە.'],
+    [0, 'Interesting. And what are the main obstacles?', 'سەرنجڕاکێشە. ئەی ئاستەنگە سەرەکییەکان چین؟'],
+    [1, 'Funding and infrastructure, which I\'ll address in my final section.', 'پارەدارکردن و ژێرخان، کە لە بەشی کۆتاییدا باسیان دەکەم.']
+  ],
+  p: [['This suggests that...', 'ئەمە ئەوە دەردەخات کە...'], ['On the contrary...', 'بە پێچەوانەوە...'],
+      ['It is widely believed that...', 'بە گشتی باوەڕ وایە کە...'], ['In conclusion...', 'لە کۆتاییدا...'],
+      ['There is little evidence to support this.', 'بەڵگەیەکی کەم هەیە بۆ پشتگیری ئەمە.']],
+  w: [['evidence', 'بەڵگە', '🔬'], ['significant', 'بەرچاو / گرنگ', '❗'], ['obstacle', 'ئاستەنگ', '🚧'], ['outline', 'پوختە / ڕوونکردنەوە', '📝'],
+      ['research', 'توێژینەوە', '📚'], ['therefore', 'بۆیە', '∴'], ['analyze', 'شیکردنەوە', '🧮'], ['infrastructure', 'ژێرخان', '🏗️']]
+},
+{ id: 'c1-3', level: 'C1', icon: '🤝', title: 'دانوستان', who: ['Client', 'Dilan'],
+  tip: 'لە دانوستاندا مەرجدار قسە بکە: If you could..., we would... ئەمە ڕێگا بۆ ڕێککەوتن دەکاتەوە بەبێ ئەوەی ڕاستەوخۆ نا بڵێیت.',
+  d: [
+    [0, 'We like your proposal, but the price is a bit higher than we expected.', 'پێشنیارەکەتمان پێ باشە، بەڵام نرخەکە کەمێک لە چاوەڕوانیمان زیاترە.'],
+    [1, 'I understand. What figure did you have in mind?', 'تێدەگەم. چ بڕێکتان لە مێشکدا بوو؟'],
+    [0, 'Something around ten percent lower.', 'شتێک نزیکەی دە لە سەد کەمتر.'],
+    [1, 'If you could commit to a two-year contract, we would be able to offer seven percent.', 'ئەگەر بتوانن پابەندی گرێبەستێکی دوو ساڵە ببن، دەتوانین حەوت لە سەد پێشکەش بکەین.'],
+    [0, 'That\'s a step in the right direction. Could you include free maintenance?', 'ئەوە هەنگاوێکە بەرەو ئاراستەی دروست. دەتوانن چاککردنەوەی بەخۆڕایی زیاد بکەن؟'],
+    [1, 'We can include it for the first year.', 'دەتوانین بۆ ساڵی یەکەم زیادی بکەین.'],
+    [0, 'Then I think we have a deal.', 'کەواتە پێموایە ڕێککەوتین.'],
+    [1, 'Excellent. I\'ll send over the revised contract today.', 'نایابە. ئەمڕۆ گرێبەستە دەستکاریکراوەکە دەنێرم.']
+  ],
+  p: [['That\'s our final offer.', 'ئەوە کۆتا پێشنیارمانە.'], ['Let\'s meet halfway.', 'با لە ناوەڕاستدا یەک بگرینەوە.'],
+      ['I\'m afraid that\'s not possible.', 'بەداخەوە ئەوە ناکرێت.'], ['We need some time to think it over.', 'پێویستمان بە کەمێک کات هەیە بیری لێبکەینەوە.'],
+      ['Is there any flexibility on the price?', 'هیچ نەرمییەک لە نرخدا هەیە؟']],
+  w: [['proposal', 'پێشنیار', '📑'], ['contract', 'گرێبەست', '✍️'], ['deal', 'ڕێککەوتن / سەودا', '🤝'], ['offer', 'پێشکەشکردن', '🎁'],
+      ['commit', 'پابەندبوون', '🔗'], ['flexible', 'نەرم / گونجاو', '🧘'], ['terms', 'مەرجەکان', '📜'], ['revise', 'پێداچوونەوە', '✏️']]
+},
+{ id: 'c1-4', level: 'C1', icon: '📰', title: 'هەواڵ و ڕووداوەکان', who: ['Mark', 'Bestun'],
+  tip: 'بۆ گێڕانەوەی هەواڵ بە شێوەی نەراستەوخۆ: Apparently...، It turns out that...، According to the news...',
+  d: [
+    [0, 'Did you hear about the new metro project in Erbil?', 'هەواڵی پڕۆژەی مەترۆ نوێیەکەی هەولێرت بیستووە؟'],
+    [1, 'Apparently, they\'re still in the planning stage.', 'بە دیاردا، هێشتا لە قۆناغی پلاندانانن.'],
+    [0, 'It turns out traffic has doubled in the last decade.', 'دەرکەوتووە کە هاتوچۆ لە دە ساڵی ڕابردوودا دوو هێندە بووە.'],
+    [1, 'That doesn\'t surprise me at all. The roads are packed every morning.', 'ئەوە هیچ سەرسامم ناکات. هەموو بەیانییەک شەقامەکان پڕن.'],
+    [0, 'Do you think the project will actually happen?', 'پێتوایە پڕۆژەکە بەڕاستی جێبەجێ دەبێت؟'],
+    [1, 'It\'s hard to say. It depends on funding and political will.', 'گوتنی زەحمەتە. پەیوەستە بە پارەدارکردن و ویستی سیاسی.'],
+    [0, 'Let\'s hope it doesn\'t take twenty years.', 'با هیوادار بین بیست ساڵی پێنەچێت.'],
+    [1, 'Fingers crossed!', 'هیوادارین!']
+  ],
+  p: [['According to the report...', 'بەپێی ڕاپۆرتەکە...'], ['It remains to be seen.', 'هێشتا دەبێت چاوەڕێ بکەین و ببینین.'],
+      ['The situation is getting worse.', 'دۆخەکە خراپتر دەبێت.'], ['Experts warn that...', 'شارەزایان ئاگاداری دەدەن کە...'],
+      ['That\'s fake news.', 'ئەوە هەواڵی ساختەیە.']],
+  w: [['apparently', 'بە دیاردا', '🧐'], ['decade', 'دە ساڵ', '🔟'], ['funding', 'پارەدارکردن', '💰'], ['traffic', 'هاتوچۆ', '🚦'],
+      ['issue', 'کێشە / بابەت', '📌'], ['policy', 'سیاسەت / ڕێسا', '📜'], ['crisis', 'قەیران', '🔥'], ['reliable', 'جێی متمانە', '✔️']]
+},
+// ================= C2 =================
+{ id: 'c2-1', level: 'C2', icon: '🎭', title: 'زمانی سروشتی و idioms', who: ['Tyler', 'Karzan'],
+  tip: 'خاوەن زمانەکان پڕن لە idiom. ئەگەر لێیان تێبگەیت و بەکاریان بهێنیت، وەک یەکێک لە خۆیان دەردەکەویت.',
+  d: [
+    [0, 'Man, this project is driving me up the wall.', 'برا، ئەم پڕۆژەیە شێتم دەکات.'],
+    [1, 'Hang in there. You\'re almost over the hump.', 'خۆڕاگر بە. خەریکە سەختترین بەشی تێدەپەڕێنیت.'],
+    [0, 'I hope so. My boss keeps moving the goalposts.', 'هیوادارم. بەڕێوەبەرەکەم بەردەوام مەرجەکان دەگۆڕێت.'],
+    [1, 'That\'s rough. Have you talked to him about it?', 'ئەوە سەختە. قسەت لەگەڵی کردووە لەسەری؟'],
+    [0, 'Not yet. I don\'t want to rock the boat.', 'هێشتا نا. نامەوێت کێشە دروست بکەم.'],
+    [1, 'Sometimes you have to bite the bullet and speak up.', 'هەندێکجار دەبێت ئازا بیت و قسەی خۆت بکەیت.'],
+    [0, 'You\'re right. I\'ll bring it up in our next meeting.', 'ڕاستە. لە کۆبوونەوەی داهاتوودا باسی دەکەم.'],
+    [1, 'Good call. Let me know how it goes.', 'بڕیارێکی باشە. پێم بڵێ چی ڕوو دەدات.']
+  ],
+  p: [['It\'s not my cup of tea.', 'ئەوە شتی من نییە / حەزی لێ ناکەم.'], ['Break a leg!', 'سەرکەوتوو بیت! (پێش نمایش)'],
+      ['I\'m on the fence.', 'دوودڵم.'], ['Let\'s call it a day.', 'با بەسی بکەین بۆ ئەمڕۆ.'],
+      ['He let the cat out of the bag.', 'نهێنییەکەی ئاشکرا کرد.']],
+  w: [['hang in there', 'خۆڕاگر بە', '💪'], ['rough', 'سەخت', '🌪️'], ['bring up', 'باسکردن', '🗨️'], ['speak up', 'قسەی خۆت کردن', '📢'],
+      ['good call', 'بڕیاری باش', '👌'], ['rock the boat', 'کێشە دروستکردن', '⛵'], ['bite the bullet', 'بە ئازایەتی ڕووبەڕووبوونەوە', '😬'], ['the hump', 'سەختترین بەش', '⛰️']]
+},
+{ id: 'c2-2', level: 'C2', icon: '😂', title: 'گاڵتە، سوکایەتی نەرم و Sarcasm', who: ['Jess', 'Rawa'],
+  tip: 'sarcasm لە ئەمریکا زۆر باوە: کاتێک کەسێک لە ڕۆژێکی بارانیدا دەڵێت Great weather, huh? مەبەستی پێچەوانەکەیەتی.',
+  d: [
+    [0, 'Oh great, another Monday. My favorite.', 'ئای نایاب، دووشەممەیەکی تر. خۆشەویستترینم.'],
+    [1, 'I can tell you\'re thrilled.', 'دیارە زۆر دڵخۆشیت.'],
+    [0, 'Totally. And the coffee machine is broken. Again.', 'تەواو. مەکینەی قاوەکەش تێکچووە. دیسان.'],
+    [1, 'No way! That\'s the third time this month.', 'ناکرێت! ئەوە سێیەم جارە ئەم مانگە.'],
+    [0, 'I swear it has a personal grudge against me.', 'سوێند دەخۆم کینەی تایبەتی لە دژی من هەیە.'],
+    [1, 'Want me to grab you one from the café downstairs?', 'دەتەوێت یەکێکت بۆ بهێنم لە کافێکەی خوارەوە؟'],
+    [0, 'You\'re a lifesaver. I owe you one.', 'تۆ ڕزگارکەری منیت. قەرزارتم.'],
+    [1, 'Don\'t mention it.', 'شایەنی نییە.']
+  ],
+  p: [['Yeah, right.', 'باشە، بڕوات پێدەکەم (بە گاڵتەوە).'], ['Just kidding!', 'گاڵتە دەکەم!'],
+      ['You\'re pulling my leg.', 'گاڵتەم پێدەکەیت.'], ['Tell me about it!', 'پێم مەڵێ! (منیش هەمان شتم هەیە)'],
+      ['I owe you one.', 'قەرزارتم / چاکەیەکت لەلامە.']],
+  w: [['sarcasm', 'گاڵتەی پێچەوانە', '🙃'], ['thrilled', 'زۆر دڵخۆش', '🤩'], ['grudge', 'کینە', '😒'], ['lifesaver', 'ڕزگارکەر', '🛟'],
+      ['no way', 'ناکرێت / باوەڕ ناکەم', '😲'], ['grab', 'هێنان / وەرگرتن بە خێرایی', '🤲'], ['swear', 'سوێندخواردن', '🤞'], ['kidding', 'گاڵتەکردن', '😜']]
+},
+{ id: 'c2-3', level: 'C2', icon: '🎤', title: 'قسەکردنی ڕەوان و کاریگەر', who: ['Coach', 'Hana'],
+  tip: 'قسەکەری باش وەستان (pause) بەکاردەهێنێت. هێواش قسە بکە و جەخت لەسەر وشە گرنگەکان بکە، خێرایی نیشانەی ڕەوانی نییە.',
+  d: [
+    [0, 'So, how did your talk go yesterday?', 'باشە، قسەکەت دوێنێ چۆن بوو؟'],
+    [1, 'It went better than I anticipated, though I was nervous at first.', 'لەوە باشتر بوو کە چاوەڕێم دەکرد، هەرچەندە سەرەتا دڵەڕاوکێم هەبوو.'],
+    [0, 'That\'s perfectly natural. What did you do to calm down?', 'ئەوە تەواو سروشتییە. چیت کرد بۆ ئەوەی ئارام ببیتەوە؟'],
+    [1, 'I took a few deep breaths and focused on one friendly face.', 'چەند هەناسەیەکی قووڵم هەڵمژی و سەرنجم خستە سەر ڕووخسارێکی دۆستانە.'],
+    [0, 'Smart move. Did the audience engage with your ideas?', 'هەنگاوێکی زیرەکانە. گوێگران کارلێکیان لەگەڵ بیرۆکەکانت کرد؟'],
+    [1, 'They asked some tough questions, but I handled them pretty well.', 'هەندێک پرسیاری قورسیان کرد، بەڵام بە باشی مامەڵەم لەگەڵیان کرد.'],
+    [0, 'Sounds like you nailed it.', 'وادیارە بە تەواوی سەرکەوتوو بوویت.'],
+    [1, 'Well, practice makes perfect.', 'خۆ ڕاهێنان دەتکاتە شارەزا.']
+  ],
+  p: [['Let me put it another way.', 'با بە شێوەیەکی تر بیڵێم.'], ['What I\'m trying to say is...', 'ئەوەی دەمەوێت بیڵێم ئەوەیە...'],
+      ['That\'s a great question.', 'پرسیارێکی نایابە.'], ['Bear with me for a second.', 'چرکەیەک بەرگەم بگرە.'],
+      ['To put it simply...', 'بە سادەیی...']],
+  w: [['anticipate', 'چاوەڕوانکردن', '🔭'], ['nervous', 'دڵەڕاوکێ', '😬'], ['audience', 'گوێگران', '👥'], ['engage', 'بەشداریکردن / کارلێک', '🧲'],
+      ['handle', 'مامەڵەکردن', '🫱'], ['nail it', 'زۆر باش ئەنجامدان', '🔨'], ['fluent', 'ڕەوان', '🌊'], ['confident', 'بەخۆبڕوا', '😎']]
+}
+];
