@@ -7,7 +7,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const kuNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const kuNum = n => String(n);
 
 /* ---------- state ---------- */
 const DEFAULT_STATE = {
@@ -396,8 +396,8 @@ window.__back = back;
 function render(restore) {
   const top = stack[stack.length - 1];
   const scr = $('#screen');
-  scr.className = ''; scr.scrollTop = 0;
-  const NAV = ['home', 'reels', 'practice', 'dict', 'me'];
+  scr.className = ''; scr.scrollTop = 0; document.body.classList.toggle('dark-only', ['videos','vplay','reels'].includes(top.name));
+  const NAV = ['home', 'course', 'videos', 'practice', 'me'];
   $('#nav').classList.toggle('hide', !NAV.includes(top.name));
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === top.name));
   scr.innerHTML = '';
@@ -407,5 +407,5 @@ function render(restore) {
   if (restore && top.scroll) scr.scrollTop = top.scroll;
 }
 function topbar(title, right = '') {
-  return '<div class="topbar"><button class="back" onclick="back()">→</button><h2>' + title + '</h2>' + right + '</div>';
+  return '<div class="topbar"><button class="back" onclick="back()">' + ic('chevron-right', 22) + '</button><h2>' + title + '</h2>' + right + '</div>';
 }

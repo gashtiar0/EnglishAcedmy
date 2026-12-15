@@ -92,12 +92,12 @@ route('daily', scr => {
   const tip = tipPool[Math.floor(Date.now() / 864e5) % tipPool.length];
   const steps = [
     { ic: '🔁', t: 'گەرمکردنەوە', s: due.length ? kuNum(Math.min(8, due.length)) + ' دووبارەکردنەوە' : 'ڕستەکانی دوێنێ' },
-    { ic: '🎧', t: 'دیالۆگی نوێ', s: u.title },
+    { ic: '🎬', t: 'ڤیدیۆی دیالۆگی نوێ', s: u.title },
     { ic: '✍️', t: 'ڕاهێنان لەسەر ڕستە', s: '٨ ڕاهێنانی جۆراوجۆر' },
     { ic: '🎙️', t: 'قسەکردن و ئامۆژگاری', s: 'ڕستەکان بە دەنگ بڵێ' }
   ];
   scr.innerHTML = topbar('وانەی ئەمڕۆ') + `
-    <div class="card hero"><div class="row"><div class="mascot" style="font-size:46px">🧑‍🏫</div><div><b style="font-size:18px">${esc(S.name || 'هاوڕێ')}، ئامادەیت؟</b><div class="small" style="opacity:.9">من پلانێکی ١٠ خولەکیم بۆ ئامادە کردوویت بەپێی ئاست و هەڵەکانت.</div></div></div>
+    <div class="card hero"><div class="row"><div class="tutor-head talk">${charSVG('Ayla')}</div><div><b style="font-size:18px">${esc(S.name || 'هاوڕێ')}، ئامادەیت؟</b><div class="small" style="opacity:.9">من پلانێکی ١٠ خولەکیم بۆ ئامادە کردوویت بەپێی ئاست و هەڵەکانت.</div></div></div>
       ${steps.map((st, k) => `<div class="plan-step ${S.daily.steps[k] ? 'done' : ''}"><div class="n">${S.daily.steps[k] ? '✓' : kuNum(k + 1)}</div><div class="grow"><b>${st.ic} ${st.t}</b><div class="small" style="opacity:.85">${esc(st.s)}</div></div></div>`).join('')}
     </div>
     <div class="card"><div class="small muted">💡 ئامۆژگاری ئەمڕۆ · ${tip.t}</div><div class="en" style="font-size:18px;font-weight:700;margin-top:6px">${esc(tip.a)} ${tip.t === 'هەڵەی باوی کورد' ? '❌ → ✅ ' + esc(tip.b) : '— ' + esc(tip.b)}</div><div class="small" style="margin-top:4px">${esc(tip.k)}</div></div>
@@ -117,7 +117,7 @@ function runDaily(k) {
     if (items.length < 4) { const prev = UNITS.slice(0, Math.max(1, UNITS.indexOf(u) + 1)).flatMap(x => x.p.map(p => ({ en: p[0], ku: p[1] }))); items = items.concat(makeSet(shuffle(prev).slice(0, 4), [], { sentences: 4, noMatch: true })); }
     stack.pop(); go('session', { items, opts: { xp: 5, doneTitle: 'گەرمبوویتەوە!', onDone: doneStep } });
   } else if (k === 1) {
-    stack.pop(); go('dialogue', { id: u.id, auto: true, onDone: () => { markStep(u.id, 'dlg'); doneStep(); } });
+    stack.pop(); go('vplay', { id: 'dlg-' + u.id, onDone: () => { markStep(u.id, 'dlg'); doneStep(); } });
   } else if (k === 2) {
     const sents = u.d.map(l => ({ en: l[1], ku: l[2] })).concat(u.p.map(p => ({ en: p[0], ku: p[1] })));
     const words = u.w.map(w => ({ en: w[0], ku: w[1], e: w[2] }));
@@ -149,7 +149,8 @@ route('unit', (scr, p) => {
   scr.innerHTML = topbar('<span class="en">' + u.level + '</span> · ' + u.title) + `
     <div class="card" style="background:linear-gradient(135deg, ${col}, ${col}99);color:#fff;border:0"><div class="row"><div style="font-size:52px">${u.icon}</div><div><b style="font-size:20px">${u.title}</b><div class="small" style="opacity:.9">${kuNum(unitProgress(u))} لە ٥ هەنگاو تەواوە</div></div></div></div>
     <div class="tip" style="margin-bottom:14px">🧑‍🏫 ${esc(u.tip)}</div>
-    ${step('dlg', '🎧', '١. گوێگرتن لە دیالۆگ', 'دیالۆگێکی ڕاستەقینە بە دەنگ و ئەنیمەیشن')}
+    ${step('dlg', '🎬', '١. ڤیدیۆی دیالۆگ', 'کارەکتەرەکان قسە دەکەن، ژێرنووس و نۆرەی تۆ')}
+    <button class="list-item tap" style="width:100%;text-align:start" data-s="read"><div style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:${col}26">📖</div><div class="main"><b>دیالۆگەکە وەک چات</b><div class="small muted">خوێندنەوە و گوێگرتنی ڕستە بە ڕستە</div></div><div>◀</div></button>
     ${step('sent', '✍️', '٢. ڕاهێنان لەسەر ڕستەکان', 'دروستکردن، گوێگرتن، وەرگێڕان، نووسین')}
     ${step('words', '🔤', '٣. وشە و دەستەواژەکان', 'وشە گرنگەکانی ئەم دیالۆگە')}
     ${step('role', '🎭', '٤. ڕۆڵبینین: تۆ قسە بکە', 'لە جیاتی ' + esc(u.who[1]) + ' بە دەنگ قسە بکە')}
@@ -162,7 +163,8 @@ route('unit', (scr, p) => {
   const words = u.w.map(w => ({ en: w[0], ku: w[1], e: w[2] }));
   $$('[data-s]').forEach(b => b.onclick = () => {
     const k = b.dataset.s;
-    if (k === 'dlg') go('dialogue', { id: u.id, onDone: () => { markStep(u.id, 'dlg'); back(); } });
+    if (k === 'dlg') go('vplay', { id: 'dlg-' + u.id, onDone: () => { markStep(u.id, 'dlg'); back(); } });
+    if (k === 'read') go('dialogue', { id: u.id });
     if (k === 'sent') runSession(makeSet(sents, [], { sentences: 10, noMatch: true }), { xp: 12, onDone: () => { markStep(u.id, 'sent'); back(); } });
     if (k === 'words') runSession(makeSet([], words, { words: 8 }).concat(u.p.slice(0, 3).map(x => EX.speak({ en: x[0], ku: x[1] }))), { xp: 10, onDone: () => { markStep(u.id, 'words'); back(); } });
     if (k === 'role') go('roleplay', { id: u.id });
@@ -177,7 +179,7 @@ route('unit', (scr, p) => {
 route('dialogue', (scr, p) => {
   const u = unitById(p.id); let alive = true, idx = 0, playing = false, showKu = S.showKu, slow = false;
   scr.innerHTML = topbar('🎧 ' + u.title, '<button class="iconbtn" id="kut" title="Kurdish">' + (showKu ? 'کو' : 'EN') + '</button><button class="iconbtn" id="slw">🐢</button>') +
-    `<div class="row" style="justify-content:center;gap:24px;margin:4px 0 16px"><div class="center"><div style="font-size:38px">${avatarFor(u.who[0], 0)}</div><div class="en small">${esc(u.who[0])}</div></div><div style="font-size:24px;opacity:.5">💬</div><div class="center"><div style="font-size:38px">${avatarFor(u.who[1], 1)}</div><div class="en small">${esc(u.who[1])}</div></div></div>
+    `<div class="row" style="justify-content:center;gap:24px;margin:4px 0 16px"><div class="center"><div class="tutor-head" style="width:66px;height:66px;margin:auto">${charSVG(u.who[0])}</div><div class="en small">${esc(u.who[0])}</div></div><div style="font-size:24px;opacity:.5">💬</div><div class="center"><div class="tutor-head" style="width:66px;height:66px;margin:auto">${charSVG(u.who[1])}</div><div class="en small">${esc(u.who[1])}</div></div></div>
      <div class="dlg" id="dlg"></div><div style="height:90px"></div>`;
   const foot = document.createElement('div'); foot.className = 'ex-foot'; foot.innerHTML = '<div class="row"><button class="btn ghost sm" id="rp">⏮</button><button class="btn grow" id="pl">▶ لێدان</button></div>'; scr.appendChild(foot);
   $('#kut').onclick = () => { showKu = !showKu; S.showKu = showKu; save(); $('#kut').textContent = showKu ? 'کو' : 'EN'; $$('.msg .k').forEach(k => k.classList.toggle('hide', !showKu)); };
@@ -186,7 +188,7 @@ route('dialogue', (scr, p) => {
     const l = u.d[k], side = l[0];
     const words = l[1].split(' ').map((w, j) => '<span class="kw" data-j="' + j + '">' + esc(w) + '</span>').join(' ');
     const el = document.createElement('div'); el.className = 'msg ' + (side ? 'b' : 'a'); el.dataset.k = k;
-    el.innerHTML = `<div class="av" style="background:${side ? '#8B5CF633' : '#06B6D433'}">${avatarFor(u.who[side], side)}</div><div class="bub"><div class="who">${esc(u.who[side])}</div><div class="t en">${words}</div><div class="k ${showKu ? '' : 'hide'}">${esc(l[2])}</div></div>`;
+    el.innerHTML = `<div class="av">${charSVG(u.who[side])}</div><div class="bub"><div class="who">${esc(u.who[side])}</div><div class="t en">${words}</div><div class="k ${showKu ? '' : 'hide'}">${esc(l[2])}</div></div>`;
     el.onclick = () => sayLine(k, el);
     $('#dlg').appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'end' });
     return el;
@@ -227,7 +229,7 @@ route('roleplay', (scr, p) => {
   $('#hid').onclick = () => { hideText = !hideText; $('#hid').textContent = hideText ? '👁 پیشاندان' : '👁 شاردنەوە'; toast(hideText ? 'ئاستی سەخت: ڕستەکەت لە یاد بێت!' : 'ڕستەکان پیشان دەدرێن'); };
   function bubble(k, mine, html) {
     const el = document.createElement('div'); el.className = 'msg ' + (mine ? 'b' : 'a');
-    el.innerHTML = `<div class="av" style="background:${mine ? '#8B5CF633' : '#06B6D433'}">${mine ? '🫵' : avatarFor(u.who[0], 0)}</div><div class="bub">${html}</div>`;
+    el.innerHTML = `<div class="av">${mine ? '🫵' : charSVG(u.who[0])}</div><div class="bub">${html}</div>`;
     $('#dlg').appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'end' }); return el;
   }
   async function step() {

@@ -63,7 +63,7 @@ route('partner', scr => {
 route('convo', (scr, p) => {
   const sc = SCENARIOS.find(x => x.id === p.id); let i = 0, alive = true, scores = [];
   scr.innerHTML = topbar(sc.icon + ' ' + sc.title) + '<div class="dlg" id="dlg"></div><div id="ctl"></div><div style="height:30px"></div>';
-  const bub = (mine, html) => { const el = document.createElement('div'); el.className = 'msg ' + (mine ? 'b' : 'a'); el.innerHTML = `<div class="av" style="background:${mine ? '#8B5CF633' : '#06B6D433'}">${mine ? '🫵' : sc.icon}</div><div class="bub">${html}</div>`; $('#dlg').appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'end' }); };
+  const bub = (mine, html) => { const el = document.createElement('div'); el.className = 'msg ' + (mine ? 'b' : 'a'); el.innerHTML = `<div class="av">${mine ? '🫵' : charSVG(sc.who)}</div><div class="bub">${html}</div>`; $('#dlg').appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'end' }); };
   async function step() {
     if (!alive) return;
     if (i >= sc.steps.length) return end();
@@ -121,7 +121,7 @@ route('call', (scr, p) => {
   scr.className = 'full'; $('#nav').classList.add('hide');
   const wrap = document.createElement('div'); wrap.className = 'call'; scr.appendChild(wrap);
   function ringing() {
-    wrap.innerHTML = `<div class="sub">📞 پەیوەندی دێت...</div><div class="avatar ring">${sc.icon}</div><div class="name en">${esc(sc.who)}</div><div class="sub en">+1 (555) 0${100 + Math.floor(Math.random() * 899)}</div>
+    wrap.innerHTML = `<div class="sub">📞 پەیوەندی دێت...</div><div class="avatar ring"><div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden">${charSVG(sc.who)}</div></div><div class="name en">${esc(sc.who)}</div><div class="sub en">+1 (555) 0${100 + Math.floor(Math.random() * 899)}</div>
       <div class="btns"><button class="cb dec" id="dec">📵</button><button class="cb acc" id="acc">📞</button></div><div class="small" style="opacity:.6;margin-top:18px">وەڵامی بدەرەوە و بە ئینگلیزی قسە بکە</div>`;
     ringI = setInterval(() => { sfx('tick'); vib(300); }, 1200);
     $('#dec').onclick = () => { clearInterval(ringI); back(); };
@@ -129,7 +129,7 @@ route('call', (scr, p) => {
   }
   function inCall() {
     t0 = Date.now();
-    wrap.innerHTML = `<div class="avatar">${sc.icon}</div><div class="name en">${esc(sc.who)}</div><div class="sub" id="tm">00:00</div><div class="subs" id="sb"></div><div class="heard" id="hd" style="color:#fff"></div>
+    wrap.innerHTML = `<div class="avatar">${charSVG(sc.who)}</div><div class="name en">${esc(sc.who)}</div><div class="sub" id="tm">00:00</div><div class="subs" id="sb"></div><div class="heard" id="hd" style="color:#fff"></div>
       <div class="btns" style="gap:26px;align-items:center"><button class="cb" style="background:rgba(255,255,255,.15)" id="cc">💬</button><button class="cb" style="background:linear-gradient(135deg,#6366F1,#EC4899);width:86px;height:86px" id="mic">🎙️</button><button class="cb dec" id="end">📵</button></div>`;
     timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); const el = $('#tm'); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000);
     $('#end').onclick = () => finish(true);
@@ -488,6 +488,8 @@ window.__resume = () => {
 };
 function boot() {
   loadState(); applyTheme(); streakAlive(); ensureQuests();
+  $('#nav').innerHTML = [['home', 'home', 'سەرەکی'], ['course', 'graduation-cap', 'فێربوون'], ['videos', 'clapperboard', 'ڤیدیۆ'], ['practice', 'target', 'ڕاهێنان'], ['me', 'user', 'من']]
+    .map(([r, i, t]) => r === 'videos' ? `<button data-go="${r}" class="mid"><span class="bubble">${ic(i, 26)}</span>${t}</button>` : `<button data-go="${r}">${ic(i, 24)}${t}</button>`).join('');
   $$('#nav button').forEach(b => b.onclick = () => go(b.dataset.go, {}, { root: true }));
   let r = ''; try { r = A ? A.startRoute() : (location.hash || '').slice(1); } catch (e) {}
   if (r) return window.__route(r);
