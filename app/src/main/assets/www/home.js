@@ -9,6 +9,10 @@ const FEATURES = [
     ['myprogram', 'briefcase', 'پرۆگرامی تایبەتی من', '#D4AF37'], ['l1coach', 'target', 'هەڵەکانی کورد (خاڵی لاوازت)', '#C8102E'], ['tone', 'drama', 'ڕاهێنەری تۆن و ڕەفتار', '#9333EA'], ['decoder', 'ear', 'کردنەوەی قسەی خێرا', '#0891B2'],
     ['cstrain', 'audio-lines', 'ڕاهێنانی گوێگرتنی خێرا', '#0F766E'], ['pressure', 'flame', 'قسەکردن لەژێر فشاردا', '#E11D48'],
     ['subtext', 'drama', 'توانج و مانای شاراوە', '#7C3AED'], ['group', 'users', 'گفتوگۆی بەکۆمەڵ (٣ کەس)', '#2563EB'], ['fluency', 'audio-lines', 'قسەکردنی ڕەوان بێ وەستان', '#0EA5E9'], ['inbox', 'share-2', 'فێربوون لە مۆبایلەکەت', '#16A34A'], ['style', 'chart-column', 'گەشەی شێوازی نووسین', '#B45309']]],
+  ['ژیانی ڕاستەقینە 🌍', [
+    ['hardtalk', 'shield', 'دۆخی سەخت و کتوپڕ', '#C8102E'], ['thinken', 'zap', 'بیرکردنەوە بە ئینگلیزی', '#F59E0B'], ['meeting', 'briefcase', 'شیکاری کۆبوونەوە', '#0F766E'], ['mouth', 'audio-lines', 'جووڵەی دەم و ئاواز', '#E11D48'],
+    ['texting', 'message-circle', 'زمانی نامە و چات', '#16A34A'], ['circum', 'puzzle', 'وشەکەم بیرچووەوە!', '#7C3AED'], ['register', 'layers', 'یەک بیرۆکە، سێ شێواز', '#2563EB'], ['culture', 'globe', 'یاسا نەنووسراوەکان', '#B45309'],
+    ['accents', 'headphones', 'شێوەزارەکانی جیهان', '#0891B2'], ['rwread', 'scroll-text', 'خوێندنەوەی جیهانی ڕاستەقینە', '#9333EA']]],
   ['فێربوون', [
     ['daily', 'target', 'وانەی ئەمڕۆ', '#D4AF37'], ['course', 'graduation-cap', 'ئاستەکانی A1–C2', '#4C3FD6'], ['videos', 'clapperboard', 'ڤیدیۆ وەک تیکتۆک', '#E11D48'], ['vlib', 'layers', 'کتێبخانەی ڤیدیۆ', '#9333EA'],
     ['pins', 'layers', 'وێنەخانە (وەک پینترێست)', '#E60023'], ['library', 'book', 'کتێبخانە (٣٦٧ کتێب)', '#B45309'], ['exams', 'award', 'IELTS · TOEFL · DET', '#C8102E'], ['pics', 'camera', 'فەرهەنگی وێنەدار', '#0891B2'], ['picquiz', 'eye', 'یاری وێنە', '#16A34A'],

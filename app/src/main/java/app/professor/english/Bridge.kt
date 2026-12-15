@@ -59,8 +59,12 @@ class Bridge(private val act: MainActivity) {
         main.post {
             val t = tts ?: return@post
             if (!ttsReady) { js("window.__ttsDone && window.__ttsDone(" + JSONObject.quote(id) + ")"); return@post }
-            t.language = if (lang == "en-GB") Locale.UK else Locale.US
-            try { t.defaultVoice?.let { dv -> if (dv.locale.language == "en") t.voice = dv } } catch (_: Exception) {}
+            val av = if (lang != "en-US" && lang != "en-GB") accentVoice(lang) else null
+            if (av != null) { try { t.voice = av } catch (_: Exception) {} }
+            else {
+                t.language = if (lang == "en-GB") Locale.UK else Locale.US
+                try { t.defaultVoice?.let { dv -> if (dv.locale.language == "en") t.voice = dv } } catch (_: Exception) {}
+            }
             t.setSpeechRate(rate)
             t.setPitch(pitch)
             val b = Bundle()
@@ -83,6 +87,16 @@ class Bridge(private val act: MainActivity) {
         if (found.isEmpty()) return null
         return found[if (variant > 0 && found.size > 1) 1 else 0]
     }
+
+    // a voice for a regional English (en-AU, en-IN, en-NG, en-IE...), preferring offline voices
+    private fun accentVoice(lang: String): android.speech.tts.Voice? = try {
+        val want = Locale.forLanguageTag(lang)
+        tts?.voices?.filter { it.locale.language == "en" && it.locale.country == want.country && !it.features.contains("notInstalled") }
+            ?.sortedBy { (if (it.isNetworkConnectionRequired) 1 else 0) }?.firstOrNull()
+    } catch (_: Exception) { null }
+
+    @JavascriptInterface
+    fun hasAccent(lang: String): Boolean = accentVoice(lang) != null
 
     @JavascriptInterface
     fun speakAs(text: String, lang: String, rate: Float, pitch: Float, id: String, gender: String) {

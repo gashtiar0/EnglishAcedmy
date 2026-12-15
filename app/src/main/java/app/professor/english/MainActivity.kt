@@ -34,6 +34,7 @@ open class MainActivity : AppCompatActivity() {
     lateinit var bridge: Bridge
     private var cameraUri: Uri? = null
     private var pendingListenLang: String? = null
+    private var pendingWebReq: android.webkit.PermissionRequest? = null
 
     // text shared from Chrome, YouTube, news apps... → "share:<text>"
     private fun sharedRoute(i: Intent?): String? {
@@ -54,6 +55,8 @@ open class MainActivity : AppCompatActivity() {
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         val lang = pendingListenLang
         pendingListenLang = null
+        pendingWebReq?.let { r -> if (ok) r.grant(arrayOf(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else r.deny() }
+        pendingWebReq = null
         if (ok && lang != null) bridge.startListening(lang)
         else bridge.js("window.__speech && window.__speech('error','permission')")
     }
@@ -106,6 +109,16 @@ open class MainActivity : AppCompatActivity() {
         web.webChromeClient = object : WebChromeClient() {
             override fun getDefaultVideoPoster(): android.graphics.Bitmap =
                 android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            // the pitch mirror reads the microphone through getUserMedia (only our own pages)
+            override fun onPermissionRequest(request: android.webkit.PermissionRequest) {
+                runOnUiThread {
+                    if (request.origin?.host != "appassets.androidplatform.net" ||
+                        !request.resources.contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE)) { request.deny(); return@runOnUiThread }
+                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+                        request.grant(arrayOf(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    else { pendingWebReq = request; micPermission.launch(Manifest.permission.RECORD_AUDIO) }
+                }
+            }
         }
         // Serve the app from a secure https origin so YouTube videos can be embedded and played.
         val assetLoader = WebViewAssetLoader.Builder()

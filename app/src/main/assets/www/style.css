@@ -518,3 +518,27 @@ body.light .cm.me { background: #D9FDD3; color: #111; }
 .gp.me{background:rgba(76,63,214,.15)}
 .gp.pulse{animation:gpp .8s ease-in-out infinite alternate}
 @keyframes gpp{from{box-shadow:0 0 0 0 rgba(22,163,74,.6)}to{box-shadow:0 0 0 8px rgba(22,163,74,0);border-color:#16A34A}}
+/* ===== real-world reading objects ===== */
+.rw-wrap{display:flex;justify-content:center;margin:6px 0 4px;direction:ltr}
+.rw-sign{background:#fff;color:#111;border:4px solid #0b4ea2;border-radius:10px;padding:12px 16px;width:220px;text-align:center;font-family:Arial,sans-serif;font-weight:700;line-height:1.35;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.rw-p{width:40px;height:40px;margin:0 auto 6px;border-radius:8px;background:#0b4ea2;color:#fff;font-size:28px;line-height:40px}
+.rw-red{color:#c8102e;border-top:2px solid #c8102e;margin-top:8px;padding-top:6px}
+.rw-small{font-size:10px;font-weight:600;opacity:.8;margin-top:6px}
+.rw-board{background:#1f2a24;border:10px solid #6b4423;border-radius:8px;padding:14px 18px;width:280px;color:#f4f1e8;box-shadow:0 10px 24px rgba(0,0,0,.4);transform:rotate(1deg)}
+.rw-hand{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-size:17px;margin:6px 0;transform:rotate(-.6deg)}
+.rw-hand:nth-child(odd){transform:rotate(.8deg)}
+.rw-receipt{background:#fbfaf6;color:#222;font-family:'Courier New',monospace;font-size:11.5px;padding:14px 12px;width:270px;line-height:1.5;box-shadow:0 10px 24px rgba(0,0,0,.35);clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
+.rw-receipt hr{border:0;border-top:1px dashed #999;margin:6px 0}
+.rw-label{background:#fff;color:#111;font-family:Arial,sans-serif;font-size:12px;padding:12px;width:290px;border-radius:6px;border-left:10px solid #16A34A;line-height:1.45;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.rw-warn{display:inline-block;margin:6px 0;background:#FDE047;padding:3px 6px;font-weight:700;font-size:11px}
+.rw-ad{background:linear-gradient(135deg,#fff7ed,#ffe4e6);color:#111;padding:16px;width:280px;border-radius:14px;text-align:center;font-family:Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.rw-fine{font-size:8.5px;color:#555;margin-top:10px;line-height:1.3;text-align:left}
+.rw-meme{background:#fff;color:#111;width:290px;border-radius:12px;overflow:hidden;font-family:Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.rw-mt{font-family:Impact,'Arial Black',sans-serif;font-size:19px;color:#fff;-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #000;background:#333;padding:8px;text-align:center}
+.rw-post{font-size:12px;padding:6px 10px;border-top:1px solid #eee}
+.rw-form{background:#fff;color:#111;font-family:'Times New Roman',serif;font-size:12px;padding:14px;width:300px;line-height:1.5;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.rw-f{border-bottom:1px solid #ccc;padding:6px 0}
+.rw-table{background:#fffbe6;color:#111;font-family:Arial,sans-serif;font-size:12px;padding:12px;width:290px;border:2px solid #333;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.rw-table table{width:100%;border-collapse:collapse;margin-top:6px}.rw-table td,.rw-table th{border:1px solid #aaa;padding:3px 5px;text-align:center}
+.mouth.anim .tg{animation:tgm 2.4s ease-in-out infinite}
+@keyframes tgm{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-3px)}}
