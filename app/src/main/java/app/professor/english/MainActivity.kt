@@ -46,7 +46,7 @@ open class MainActivity : AppCompatActivity() {
 
     open fun startRoute(): String {
         sharedRoute(intent)?.let { return it }
-        val r = intent?.getStringExtra("route") ?: """"
+        val r = intent?.getStringExtra("route") ?: ""
         intent?.removeExtra("route")
         return r
     }
