@@ -42,6 +42,44 @@ async function loadTeacherVideos(force) {
   if (all.length) { YT_CACHE = all; try { localStorage.setItem('ea_yt', JSON.stringify({ t: Date.now(), items: all })); } catch (e) {} }
   return all;
 }
+/* ---------- endless videos: YouTube search through public Invidious servers (no key), Internet Archive films ---------- */
+const VIDEO_QUERIES = ['english conversation practice', 'learn english speaking', 'english listening practice', 'english for beginners', 'everyday english phrases', 'american english accent', 'british english vocabulary', 'english idioms explained', 'phrasal verbs lesson', 'english grammar lesson', 'ielts speaking test band 9', 'ielts listening practice', 'toefl speaking tips', 'duolingo english test practice', 'english pronunciation practice', 'english shorts vocabulary', 'learn english with movies', 'learn english with tv series', 'english job interview practice', 'english small talk', 'english story for learners', 'english podcast for learners', 'business english', 'english slang', 'english mistakes to avoid', 'english listening story level 1', 'english listening story level 3', 'vocabulary daily english', 'travel english phrases', 'english for kids story'];
+const IV = { list: null, good: null, page: {}, qi: Math.floor(Math.random() * 30) };
+async function ivInstances() {
+  if (IV.list) return IV.list;
+  const fallback = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yewtu.be', 'https://invidious.f5.si', 'https://iv.melmac.space'];
+  const j = await httpJSON('https://api.invidious.io/instances.json?sort_by=type,users');
+  const live = Array.isArray(j) ? j.filter(x => x[1] && x[1].type === 'https' && x[1].api === true).map(x => x[1].uri.replace(/\/$/, '')) : [];
+  IV.list = [...new Set(live.concat(fallback))];
+  return IV.list;
+}
+async function ivSearch(q, page = 1) {
+  const list = await ivInstances(); const order = IV.good ? [IV.good, ...list.filter(x => x !== IV.good)] : list;
+  for (const inst of order.slice(0, 5)) {
+    const r = await httpJSON(inst + '/api/v1/search?type=video&page=' + page + '&q=' + encodeURIComponent(q));
+    if (Array.isArray(r) && r.length) {
+      IV.good = inst;
+      return r.filter(x => x.videoId && x.type !== 'channel').map(x => ({ vid: x.videoId, title: x.title, ch: x.author || '', flag: '🔎', lvl: '', short: (x.lengthSeconds || 0) > 0 && x.lengthSeconds <= 75, date: '', thumb: 'https://i.ytimg.com/vi/' + x.videoId + '/hqdefault.jpg', views: x.viewCount || 0 }));
+    }
+  }
+  return [];
+}
+// next page of endless videos: rotates through English-learning topics
+async function moreTeacherVideos(q) {
+  const query = q || VIDEO_QUERIES[IV.qi++ % VIDEO_QUERIES.length];
+  IV.page[query] = (IV.page[query] || 0) + 1;
+  return ivSearch(query, IV.page[query]);
+}
+async function archiveFilms(page = 1) {
+  const j = await httpJSON('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('collection:(classic_cartoons OR prelinger) AND mediatype:movies AND language:(english OR eng)') + '&fl[]=identifier&fl[]=title&fl[]=year&rows=24&page=' + page + '&sort[]=downloads+desc&output=json');
+  return (j && j.response && j.response.docs || []).map(d => ({ id: d.identifier, title: d.title, year: d.year || '' }));
+}
+route('archplay', (scr, p) => {
+  scr.className = 'full';
+  scr.innerHTML = `<div class="vp-wrap"><button class="vp-close" id="vx">${ic('x', 22)}</button><iframe src="https://archive.org/embed/${encodeURIComponent(p.id)}" style="position:absolute;inset:60px 0 0 0;width:100%;height:calc(100% - 60px);border:0" allowfullscreen allow="autoplay; fullscreen"></iframe><div style="position:absolute;top:18px;left:70px;right:16px;color:#fff;font-weight:700" class="en">${esc(p.title || '')}</div></div>`;
+  $('#vx').onclick = back;
+});
+
 let ytApiPromise = null;
 function loadYTApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(true);
@@ -241,7 +279,7 @@ route('videos', (scr, p) => {
   scr.className = 'full';
   let tab = p.tab || 'foryou', alive = true;
   scr.innerHTML = `<div class="vf-top"><div class="vf-tabs">
-      <button data-t="foryou">بۆ تۆ</button><button data-t="teachers">مامۆستاکان</button><button data-t="academy">ئەکادیمیا</button><button data-t="library">${ic('layers', 16)} کتێبخانە</button></div></div>
+      <button data-t="foryou">بۆ تۆ</button><button data-t="teachers">مامۆستاکان</button><button data-t="academy">ئەکادیمیا</button>${tab === 'search' ? '<button data-t="search">گەڕان</button>' : ''}<button data-t="library">${ic('layers', 16)} کتێبخانە</button></div></div>
     <div id="vfeed" class="vfeed"></div>`;
   const feed = $('#vfeed');
   let io = null, active = null, players = new Map(), items = [], n = 0, ytItems = [], acItems = [];
@@ -254,21 +292,36 @@ route('videos', (scr, p) => {
     if (tab === 'library') return library();
     feed.innerHTML = '<div class="vf-loading"><div class="spinner"></div><div class="muted small">ڤیدیۆکان ئامادە دەکرێن...</div></div>';
     acItems = shuffle(academyVideos().filter(v => levelIndex(v.level) <= levelIndex(S.level) + 2));
-    if (tab !== 'academy') ytItems = await loadTeacherVideos();
+    if (tab === 'search') { ytItems = (p.items || []).slice(); if (!ytItems.length) ytItems = await moreTeacherVideos(p.q); }
+    else if (tab !== 'academy') { ytItems = (await loadTeacherVideos()).slice(); if (online()) moreTeacherVideos().then(x => { if (alive && x.length) ytItems.splice(Math.min(ytItems.length, 8), 0, ...x); }); }
     if (!alive) return;
     feed.innerHTML = '';
-    if (tab === 'teachers' && !ytItems.length) {
+    if ((tab === 'teachers' || tab === 'search') && !ytItems.length) {
       feed.innerHTML = `<div class="vf-empty">${ic('globe', 54)}<h3>ئینتەرنێت پێویستە</h3><div class="muted">ڤیدیۆی مامۆستاکان لە یوتیوبەوە دێن. لە ئێستادا ڤیدیۆکانی ئەکادیمیا ببینە کە بەبێ ئینتەرنێت کار دەکەن.</div><button class="btn" id="goac" style="margin-top:18px">${ic('sparkles', 20)} ڤیدیۆکانی ئەکادیمیا</button></div>`;
       $('#goac').onclick = () => setTab('academy'); return;
     }
     io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .7) activate(e.target); }), { root: feed, threshold: [.7] });
     more(6);
   }
+  let yi = 0, fetching = false, noMore = false;
+  async function grow() {
+    if (fetching || noMore || !online()) return; fetching = true;
+    const extra = await moreTeacherVideos(p.q);
+    fetching = false;
+    if (!alive) return;
+    const seen = new Set(ytItems.map(x => x.vid));
+    const fresh = extra.filter(x => !seen.has(x.vid));
+    if (fresh.length) ytItems.push(...fresh); else if (p.q) noMore = true;
+  }
   function nextItem() {
-    if (tab === 'teachers') { const v = ytItems[n % ytItems.length]; return v && { yt: v }; }
     if (tab === 'academy') return { ac: acItems[n % acItems.length] };
+    if (ytItems.length - yi < 6) grow();
+    if (tab === 'teachers' || tab === 'search') {
+      if (yi < ytItems.length) return { yt: ytItems[yi++] };
+      return ytItems.length ? { yt: ytItems[(yi++) % ytItems.length] } : null;
+    }
     // for you: real teacher videos mixed with academy videos
-    if (ytItems.length && n % 3 !== 2) return { yt: ytItems[Math.floor(n * 2 / 3) % ytItems.length] };
+    if (ytItems.length && n % 3 !== 2) return { yt: ytItems[(yi++) % ytItems.length] };
     return { ac: acItems[n % acItems.length] };
   }
   function more(k) {
@@ -335,10 +388,22 @@ route('videos', (scr, p) => {
     const all = academyVideos();
     const groups = [['dialogue', 'دیالۆگەکان', 'message-circle'], ['grammar', 'وانەی ڕێزمان', 'puzzle'], ['idiom', 'Idioms', 'drama'], ['phrasal', 'Phrasal Verbs', 'link'], ['american', 'ئینگلیزی ئەمریکی', 'star'], ['mistake', 'هەڵەی کوردانە', 'ban']];
     feed.className = 'vfeed lib';
-    feed.innerHTML = `<div class="lib-in"><div class="lib-hero"><div class="lib-k">${ic('clapperboard', 18)} کتێبخانەی ڤیدیۆ</div><div class="lib-n">${kuNum(all.length)} ڤیدیۆی ئەکادیمیا</div><div class="small" style="opacity:.8">+ ڤیدیۆی نوێی ڕۆژانە لە ${kuNum(CHANNELS.length)} کەناڵی مامۆستای ئینگلیزی</div></div>` +
+    feed.innerHTML = `<div class="lib-in"><div style="margin:0 18px 12px" class="row"><input id="vsq" class="en" placeholder="Search videos: ielts, idioms, travel..." autocomplete="off"><button class="iconbtn" id="vsb">${ic('search', 20)}</button></div><div id="vsr"></div><div class="lib-hero"><div class="lib-k">${ic('clapperboard', 18)} کتێبخانەی ڤیدیۆ</div><div class="lib-n">${kuNum(all.length)} ڤیدیۆی ئەکادیمیا</div><div class="small" style="opacity:.8">+ ڤیدیۆی نوێی ڕۆژانە لە ${kuNum(CHANNELS.length)} کەناڵی مامۆستای ئینگلیزی</div></div>` +
       groups.map(([k, t, i]) => { const vs = all.filter(v => v.kind === k); return `<div class="lib-row"><div class="lib-rt">${ic(i, 18)} ${t} <span class="muted small">${kuNum(vs.length)}</span></div><div class="lib-scroll">${vs.map(v => `<button class="lib-card" data-v="${v.id}" style="--c1:${SCENE_BG[v.level][0]};--c2:${SCENE_BG[v.level][1]}"><span class="vp-badge en">${v.level}</span>${S.videosWatched && S.videosWatched[v.id] ? `<span class="lib-done">${ic('check', 14)}</span>` : ''}<div class="lib-e">${v.icon}</div><div class="lib-t">${esc(v.title)}</div></button>`).join('')}</div></div>`; }).join('') +
       (S.savedVideos && S.savedVideos.length ? `<div class="lib-row"><div class="lib-rt">${ic('bookmark', 18)} ڤیدیۆ پاشەکەوتکراوەکان</div><div class="lib-scroll">${S.savedVideos.map(v => `<button class="lib-card yt" data-yt="${v.vid}" style="background-image:url('${esc(v.thumb)}')"><div class="lib-t en">${esc(v.title)}</div></button>`).join('')}</div></div>` : '') + '<div style="height:100px"></div></div>';
     feed.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go('vplay', { id: b.dataset.v }));
+    const doSearch = async () => {
+      const q = $('#vsq').value.trim(); if (!q) return;
+      if (!online()) { toast('📡 گەڕانی ڤیدیۆ ئینتەرنێتی پێویستە'); return; }
+      $('#vsr').innerHTML = '<div class="spinner"></div>';
+      const r = await ivSearch(q + (/english|ielts|toefl/i.test(q) ? '' : ' english'), 1);
+      if (!alive) return;
+      if (!r.length) { $('#vsr').innerHTML = '<div class="tip" style="margin:0 18px 12px">ئێستا گەڕان کار ناکات، دواتر هەوڵبدەرەوە. ڤیدیۆکانی «مامۆستاکان» هەر کار دەکەن.</div>'; return; }
+      $('#vsr').innerHTML = `<div class="lib-row" style="margin-top:0"><div class="lib-rt">${ic('search', 18)} ئەنجامەکان</div><div class="lib-scroll">${r.map((x, k) => `<button class="lib-card yt" data-sr="${k}" style="background-image:url('${esc(x.thumb)}')"><div class="lib-t en">${esc(x.title)}</div></button>`).join('')}</div></div>`;
+      $$('[data-sr]', feed).forEach(b => b.onclick = () => go('videos', { tab: 'search', items: r.slice(+b.dataset.sr).concat(r.slice(0, +b.dataset.sr)), q: q + ' english' }));
+    };
+    $('#vsb').onclick = doSearch; $('#vsq').onchange = doSearch;
+    if (online()) archiveFilms(1 + Math.floor(Math.random() * 3)).then(fs => { if (!alive || !fs.length || !$('.lib-in')) return; $('.lib-in').insertAdjacentHTML('beforeend', `<div class="lib-row"><div class="lib-rt">${ic('tv', 18)} فیلم و کارتۆنی کلاسیک <span class="muted small">Internet Archive</span></div><div class="lib-scroll">${fs.map(f => `<button class="lib-card yt" data-ar="${esc(f.id)}" data-at="${esc(f.title)}" style="background-image:url('https://archive.org/services/img/${encodeURIComponent(f.id)}')"><div class="lib-t en">${esc(f.title)} ${f.year ? '· ' + esc(String(f.year)) : ''}</div></button>`).join('')}</div></div>`); $$('[data-ar]', feed).forEach(b => b.onclick = () => go('archplay', { id: b.dataset.ar, title: b.dataset.at })); });
     feed.querySelectorAll('[data-yt]').forEach(b => b.onclick = () => { const u = 'https://www.youtube.com/watch?v=' + b.dataset.yt; A ? A.openUrl(u) : window.open(u); });
   }
   setTab(tab);

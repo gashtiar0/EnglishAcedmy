@@ -15,6 +15,10 @@ const FEATURES = [
   ['یاری و پێشبڕکێ', [
     ['rain', 'cloud-rain', 'بارانی وشە', '#3B82F6'], ['duel', 'swords', 'جەنگی دوو کەسی', '#DC2626'], ['league', 'trophy', 'لیگی هەفتانە', '#D4AF37'], ['verbs', 'refresh-cw', 'فرمانە نائاساییەکان', '#14B8A6'],
     ['reels', 'sparkles', 'کارتی خێرا', '#DB2777'], ['trivia', 'circle-help', 'پرسیاری جیهانی', '#EA580C'], ['camera', 'camera', 'کامێرای جادوویی', '#7C3AED'], ['wiki', 'globe', 'خوێندنەوەی ڕاستەقینە', '#059669']]],
+  ['نوێ ✨', [
+    ['podcast', 'headphones', 'پۆدکاست', '#7C3AED'], ['wordle', 'gamepad-2', 'Wordle ئینگلیزی', '#16A34A'], ['scramble', 'shuffle', 'وشەی تێکەڵ', '#EA580C'], ['spelling', 'pen-line', 'ڕێنووس (Spelling Bee)', '#CA8A04'],
+    ['numbers', 'calendar', 'ژمارە، نرخ و کات', '#0284C7'], ['twisters', 'audio-lines', 'زمانگیرە', '#DB2777'], ['phrasebook', 'plane', 'ڕستەی گەشت و فریاکەوتن', '#DC2626'], ['speaktr', 'languages', 'وەرگێڕانی دەنگی', '#9333EA'],
+    ['opposites', 'refresh-cw', 'دژەواتا', '#0D9488'], ['notebook', 'scroll-text', 'دەفتەری تێبینی', '#B45309']]],
   ['ئینگلیزی سروشتی', [
     ['american', 'star', 'وەک ئەمریکی', '#4F46E5'], ['idioms', 'drama', 'Idioms', '#BE185D'], ['phrasal', 'link', 'Phrasal Verbs', '#0D9488'], ['mistakes', 'ban', 'هەڵەی کوردانە', '#E11D48'],
     ['dict', 'book', 'فەرهەنگ', '#2563EB'], ['saved', 'bookmark', 'وشەکانی من', '#D97706'], ['lock', 'lock', 'کاتی تیکتۆک', '#991B1B'], ['me', 'award', 'بڕوانامە و دەستکەوت', '#B45309']]]

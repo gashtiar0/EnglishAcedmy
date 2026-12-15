@@ -433,3 +433,21 @@ details summary { cursor: pointer; }
 .board { display: block; width: 100%; margin-bottom: 14px; text-align: start; }
 .bcov { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; height: 160px; border-radius: 20px; overflow: hidden; }
 .bcov > div { background: var(--cardS) center/cover; } .bcov > div:first-child { grid-row: span 2; }
+
+.pin.skel { height: 180px; background: linear-gradient(100deg, var(--cardS) 30%, rgba(255,255,255,.08) 50%, var(--cardS) 70%); background-size: 300% 100%; animation: shimmer 1.2s infinite; }
+.pin.skel:nth-child(2n) { height: 240px; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.pimgw img { opacity: 0; transition: opacity .4s; } .pimgw img.ok { opacity: 1; }
+
+/* wordle */
+.wd-grid { display: flex; flex-direction: column; gap: 6px; align-items: center; direction: ltr; }
+.wd-row { display: flex; gap: 6px; }
+.wd-cell { width: 54px; height: 54px; border: 2px solid var(--line); border-radius: 10px; display: grid; place-items: center; font-size: 26px; font-weight: 800; font-family: var(--en); transition: .3s; }
+.wd-cell.typed { border-color: var(--gold); animation: pop .15s; }
+.st-g { background: #16A34A !important; border-color: #16A34A !important; color: #fff; }
+.st-y { background: #CA8A04 !important; border-color: #CA8A04 !important; color: #fff; }
+.st-b { background: #374151 !important; border-color: #374151 !important; color: #fff; }
+.wd-kb { direction: ltr; display: flex; flex-direction: column; gap: 6px; }
+.wd-kr { display: flex; gap: 4px; justify-content: center; }
+.wd-kr button { flex: 1; max-width: 36px; height: 50px; border-radius: 8px; background: var(--card2); border: 1px solid var(--line2); font-weight: 700; font-family: var(--en); font-size: 14px; }
+.wd-kr button.wide { max-width: 64px; flex: 1.6; font-size: 11px; }
