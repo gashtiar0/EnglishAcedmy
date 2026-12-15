@@ -115,6 +115,8 @@ function runDaily(k) {
     const sp = allSentences(), wp = allWords();
     let items = due.map(c => c.en.includes(' ') ? (Math.random() > .5 ? EX.translate(c, sp) : EX.listen(c, sp)) : EX.wordRev({ en: c.en, ku: c.ku }, wp));
     if (items.length < 4) { const prev = UNITS.slice(0, Math.max(1, UNITS.indexOf(u) + 1)).flatMap(x => x.p.map(p => ({ en: p[0], ku: p[1] }))); items = items.concat(makeSet(shuffle(prev).slice(0, 4), [], { sentences: 4, noMatch: true })); }
+    if (typeof l1Weakness === 'function') { const wk = l1Weakness()[0]; if (wk && L1DRILLS[wk.k]) items = items.concat(shuffle(L1DRILLS[wk.k].slice()).slice(0, 2).map(d => drillItem(wk.k, d))); }
+    if (typeof personalSentences === 'function') { const ps = personalSentences(); if (ps.length) items = items.concat(makeSet(shuffle(ps).slice(0, 2), [], { sentences: 2, noMatch: true })); }
     stack.pop(); go('session', { items, opts: { xp: 5, doneTitle: 'گەرمبوویتەوە!', onDone: doneStep } });
   } else if (k === 1) {
     stack.pop(); go('vplay', { id: 'dlg-' + u.id, onDone: () => { markStep(u.id, 'dlg'); doneStep(); } });

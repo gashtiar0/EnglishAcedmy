@@ -492,3 +492,23 @@ body.light .cm.me { background: #D9FDD3; color: #111; }
 .stk { border-radius: 18px; padding: 14px 6px; text-align: center; background: var(--card); border: 1px solid var(--line2); filter: grayscale(1); opacity: .45; }
 .stk.got { filter: none; opacity: 1; border-color: var(--gold); box-shadow: 0 0 16px -6px rgba(233,196,106,.6); }
 .stk .se { font-size: 38px; } .stk .st { font-size: 11.5px; font-weight: 700; margin-top: 4px; }
+
+/* ===== Smart teacher: L1 coach, tone, connected speech, pressure, personal ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{border:1px solid var(--line2);background:var(--card2);color:inherit;padding:9px 13px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+.pchip.on{background:linear-gradient(135deg,#D4AF37,#B8892B);color:#1a1405;border-color:transparent;font-weight:700;box-shadow:0 4px 14px rgba(212,175,55,.35)}
+.l1row{margin-bottom:10px;cursor:pointer}
+.tone-better{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.35);font-weight:600;cursor:pointer;direction:ltr;text-align:left}
+.cs-out{direction:ltr;text-align:left;font-size:20px;line-height:1.9;font-weight:600}
+.cs{color:var(--cc,#D4AF37);background:color-mix(in srgb,var(--cc,#D4AF37) 16%,transparent);border-bottom:2px solid var(--cc,#D4AF37);border-radius:6px;padding:0 3px}
+.cs-live{margin-top:6px;font-size:15px;color:#7DD3FC;opacity:.95}
+.press{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#3b1d4a 0%,#12102a 55%,#07060f 100%);color:#fff;z-index:5}
+.press-top{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.press-top .back{background:rgba(255,255,255,.1);border:0;color:#fff;width:40px;height:40px;border-radius:12px}
+.press-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.press-name{font-weight:700;color:#D4AF37}
+.press-bub{max-width:90%;min-height:60px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);padding:14px 18px;border-radius:20px;font-size:19px;text-align:center;line-height:1.5}
+.press-bottom{padding:16px 18px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.25)}
+.press-meter{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}
+.press-meter i{display:block;height:100%;width:0;background:#D4AF37;transition:width .1s linear}
+.press .heard{color:#fff;text-align:center;direction:ltr}

@@ -89,6 +89,7 @@ route('convo', (scr, p) => {
         bub(true, `<div class="t en">${esc(said)}</div>${pct >= 55 ? `<div class="k">${pct}% ${pct >= 85 ? '🌟' : '👍'}</div>` : '<div class="k">وەڵامی خۆت 👍</div>'}`);
         const chk = checkText(said).filter(x => x.w !== 'پیتی گەورە' && x.w !== 'i');
         if (chk.length) bub(false, `<div class="small">🧑‍🏫 تێبینی: <span class="en"><s>${esc(chk[0].found)}</s> → <b>${esc(chk[0].r)}</b></span><div>${esc(chk[0].k)}</div></div>`);
+        else if (typeof toneAnalyze === 'function') { const tr = toneAnalyze(said, /hotel|restaurant|shop|airport|doctor|interview|bank/i.test(sc.id) ? 'stranger' : 'friend'); if (tr.issues.length && tr.better.length) bub(false, `<div class="small">🎭 ${esc(tr.issues[0][1])}<div class="en">💡 ${esc(tr.better[0])}</div></div>`); }
         $('#ctl').innerHTML = ''; i++; await sleep(500); step();
       } else { sfx('bad'); $('#hd').innerHTML = `<span class="en">${esc(said)}</span><div class="small muted">تێنەگەیشتم 🤔 دووبارە هەوڵبدەرەوە یان یەکێک لە پێشنیارەکان بڵێ</div>`; }
     };

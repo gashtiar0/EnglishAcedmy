@@ -256,6 +256,7 @@ route('chat', (scr, p) => {
     $('#ti').value = ''; add(true, `<span class="en">${esc(t)}</span>`); $('#sg').innerHTML = '';
     const errs = checkText(t).filter(x => x.w !== 'پیتی گەورە' && x.w !== 'i');
     if (errs.length) setTimeout(() => add(false, `<span class="small">🧑‍🏫 <span class="en"><s>${esc(errs[0].found)}</s> → <b>${esc(errs[0].r)}</b></span> · ${esc(errs[0].k)}</span>`), 400);
+    else if (typeof toneAnalyze === 'function') { const tr = toneAnalyze(t, { emma: 'friend', boss: 'boss', hotel: 'stranger' }[C.id] || 'friend'); if (tr.issues.length && tr.better.length) setTimeout(() => add(false, `<span class="small">🎭 ${esc(tr.issues[0][1])}<br>💡 <span class="en"><b>${esc(tr.better[0])}</b></span></span>`), 400); }
     addXP(2); i++; bot();
   }
   $('#sd').onclick = () => send($('#ti').value);

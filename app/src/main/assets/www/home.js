@@ -5,6 +5,9 @@ function tileHTML(to, icn, t, s, col, badge) {
 }
 // Every feature of the app, visible in one place.
 const FEATURES = [
+  ['مامۆستای زیرەک 🧠', [
+    ['myprogram', 'briefcase', 'پرۆگرامی تایبەتی من', '#D4AF37'], ['l1coach', 'target', 'هەڵەکانی کورد (خاڵی لاوازت)', '#C8102E'], ['tone', 'drama', 'ڕاهێنەری تۆن و ڕەفتار', '#9333EA'], ['decoder', 'ear', 'کردنەوەی قسەی خێرا', '#0891B2'],
+    ['cstrain', 'audio-lines', 'ڕاهێنانی گوێگرتنی خێرا', '#0F766E'], ['pressure', 'flame', 'قسەکردن لەژێر فشاردا', '#E11D48']]],
   ['فێربوون', [
     ['daily', 'target', 'وانەی ئەمڕۆ', '#D4AF37'], ['course', 'graduation-cap', 'ئاستەکانی A1–C2', '#4C3FD6'], ['videos', 'clapperboard', 'ڤیدیۆ وەک تیکتۆک', '#E11D48'], ['vlib', 'layers', 'کتێبخانەی ڤیدیۆ', '#9333EA'],
     ['pins', 'layers', 'وێنەخانە (وەک پینترێست)', '#E60023'], ['library', 'book', 'کتێبخانە (٣٦٧ کتێب)', '#B45309'], ['exams', 'award', 'IELTS · TOEFL · DET', '#C8102E'], ['pics', 'camera', 'فەرهەنگی وێنەدار', '#0891B2'], ['picquiz', 'eye', 'یاری وێنە', '#16A34A'],
@@ -72,6 +75,7 @@ route('home', scr => {
     </div>
 
     ${freshCardHTML()}
+    ${(() => { const p = typeof myProfile === 'function' && myProfile(); const wk = typeof l1Weakness === 'function' ? l1Weakness()[0] : null; return `<div class="grid2" style="margin-bottom:14px"><button class="card tap" id="hmP" style="text-align:start;margin:0"><div style="font-size:28px">${p && p.job ? JOBS[p.job][0] : '🧭'}</div><b>${p ? 'پرۆگرامی من' : 'پرۆگرامی تایبەتی'}</b><div class="small muted">${p ? 'ڕستەکانی کار و ژیانی خۆت' : 'بەپێی کار و ئارەزووت دروستی بکە'}</div></button><button class="card tap" id="hmL" style="text-align:start;margin:0"><div style="font-size:28px">${wk && S.l1 ? L1CATS[wk.k][0] : '🎯'}</div><b>خاڵی لاوازت</b><div class="small muted">${wk && S.l1 && S.l1[wk.k] ? esc(L1CATS[wk.k][1]) : 'هەڵە باوەکانی کورد بدۆزەرەوە'}</div></button></div>`; })()}
     <div class="section-title">${ic('clapperboard', 20)} ڤیدیۆکانی ئەمڕۆ <button class="cnt" id="allv">هەمووی ◀</button></div>
     <div class="vrow">${videoThumbs(mix)}</div>
 
@@ -115,6 +119,8 @@ route('home', scr => {
   $$('.vthumb[data-yt]').forEach(b => b.onclick = () => go('videos', { tab: 'teachers' }, { root: true }));
   $$('[data-lv]').forEach(x => x.onclick = () => go('course', { level: x.dataset.lv }));
   bindFeatures(scr); bindFresh(scr);
+  if ($('#hmP')) $('#hmP').onclick = () => go(myProfile() ? 'myprogram' : 'profile');
+  if ($('#hmL')) $('#hmL').onclick = () => go('l1coach');
   setTimeout(() => { const t = $('#tutor'); if (t) t.classList.remove('talk'); }, 2600);
   // refresh teacher videos in the background so the home row and feed are ready
   if (online()) loadTeacherVideos();

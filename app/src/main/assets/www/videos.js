@@ -66,7 +66,8 @@ async function ivSearch(q, page = 1) {
 }
 // next page of endless videos: rotates through English-learning topics
 async function moreTeacherVideos(q) {
-  const query = q || VIDEO_QUERIES[IV.qi++ % VIDEO_QUERIES.length];
+  const pq = typeof personalVideoQueries === 'function' ? personalVideoQueries() : [];
+  const query = q || (pq.length && IV.qi % 3 === 1 ? pq[IV.qi++ % pq.length] : VIDEO_QUERIES[IV.qi++ % VIDEO_QUERIES.length]);
   IV.page[query] = (IV.page[query] || 0) + 1;
   return ivSearch(query, IV.page[query]);
 }
@@ -153,7 +154,7 @@ function academyVideos() {
 /* ---------- Academy video player ---------- */
 function videoPlayer(host, video, opts = {}) {
   const [c1, c2] = SCENE_BG[video.level] || SCENE_BG.A1;
-  let alive = true, paused = false, slow = false, cc = 'both', resumeFn = null, step = 0;
+  let alive = true, paused = false, slow = false, fast = false, cc = 'both', resumeFn = null, step = 0;
   const twoChars = video.kind === 'dialogue';
   host.innerHTML = `<div class="vp" style="--c1:${c1};--c2:${c2}">
     <div class="vp-stage">
@@ -173,6 +174,7 @@ function videoPlayer(host, video, opts = {}) {
     <div class="vp-ctrl">
       <button class="vp-b" id="vrep" title="replay">${ic('rewind', 20)}</button>
       <button class="vp-b" id="vslow">${ic('turtle', 20)}</button>
+      <button class="vp-b" id="vfast">${ic('zap', 20)}</button>
       <button class="vp-b" id="vcc">${ic('captions', 20)}</button>
       <button class="vp-b" id="vsave">${ic('bookmark', 20)}</button>
       ${opts.inFeed ? `<button class="vp-b gold" id="vfull">${ic('circle-play', 20)}<span>وانەکە</span></button>` : `<button class="vp-b gold" id="vnext">${ic('skip-forward', 20)}</button>`}
@@ -192,7 +194,8 @@ function videoPlayer(host, video, opts = {}) {
     const ws = host.querySelectorAll('#ven .kw'); let j = 0; const per = slow ? 540 : 340;
     talk(w, true);
     const t = setInterval(() => { ws.forEach(x => x.classList.remove('lit')); if (ws[j]) ws[j].classList.add('lit'); j++; }, per);
-    await speak(en, { slow, gender: voiceFor(video.who, voiceOf != null ? voiceOf : w) });
+    if (fast && typeof connected === 'function') { const cn = connected(en); if (cn.kinds.length) { const ve = host.querySelector('#ven'); if (ve) ve.insertAdjacentHTML('beforeend', `<div class="cs-live en">🐇 ${esc(cn.plain)}</div>`); } await speak(cn.plain, { rate: 1.25, gender: voiceFor(video.who, voiceOf != null ? voiceOf : w) }); }
+    else await speak(en, { slow, gender: voiceFor(video.who, voiceOf != null ? voiceOf : w) });
     clearInterval(t); ws.forEach(x => x.classList.remove('lit')); talk(w, false);
   }
   function card(html) { const c = $h('#vcard'); c.innerHTML = html; c.classList.remove('hide'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
@@ -249,6 +252,7 @@ function videoPlayer(host, video, opts = {}) {
   }
   $h('#vtap').onclick = () => { paused = !paused; $h('#vpz').classList.toggle('hide', !paused); if (paused) stopSpeak(); else if (resumeFn) { const r = resumeFn; resumeFn = null; r(); } };
   $h('#vrep').onclick = () => { stopSpeak(); const k = Math.max(0, step - 1); alive = false; setTimeout(() => { alive = true; paused = false; $h('#vpz').classList.add('hide'); run(k); }, 120); };
+  $h('#vfast').onclick = () => { fast = !fast; slow = false; $h('#vslow').classList.remove('on'); $h('#vfast').classList.toggle('on', fast); toast(fast ? '🐇 خێرایی خاوەن زمان: دەنگە لکاوەکان (gonna, wanna...)' : 'خێرایی ئاسایی'); };
   $h('#vslow').onclick = () => { slow = !slow; $h('#vslow').classList.toggle('on', slow); toast(slow ? '🐢 خێرایی هێواش' : 'خێرایی ئاسایی'); };
   $h('#vcc').onclick = () => { cc = { both: 'en', en: 'ku', ku: 'none', none: 'both' }[cc]; toast({ both: 'ژێرنووس: هەردووک', en: 'ژێرنووس: ئینگلیزی', ku: 'ژێرنووس: کوردی', none: 'بێ ژێرنووس — ئاستی سەخت!' }[cc]); $h('#ven').classList.toggle('hide', cc === 'ku' || cc === 'none'); $h('#vku').classList.toggle('hide', cc === 'en' || cc === 'none'); };
   $h('#vsave').onclick = () => saveWord(video.en, video.ku || '');

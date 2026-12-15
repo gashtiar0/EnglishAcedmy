@@ -62,6 +62,7 @@ route('session', (scr, p) => {
   function feedback(ok, it, extra = '') {
     S.stats.answered++; if (ok) S.stats.correct++;
     if (it.item && it.item.en) srsGrade(it.item.en, ok);
+    if (it.l1 && typeof logL1 === 'function') logL1(it.l1, it.en || it.sub || '', ok);
     if (ok) { right++; streakC++; sfx('ok'); } else { wrong++; streakC = 0; sfx('bad'); if (!missed.has(it)) { missed.add(it); items.push(it); } }
     $$('.ex-foot').forEach(x => x.remove());
     const f = document.createElement('div'); f.className = 'feedback ' + (ok ? 'ok' : 'bad');

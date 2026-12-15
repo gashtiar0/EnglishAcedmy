@@ -268,7 +268,8 @@ route('write', scr => {
   const prompts = ['Write about your day.', 'Describe your family.', 'What did you do last weekend?', 'What are your plans for next year?', 'Describe your city.', 'What is your dream job and why?'];
   const pr = pick(prompts);
   scr.innerHTML = topbar('📝 نووسین') + `<div class="tip"><b>بابەتی ئەمڕۆ:</b> <span class="en">${pr}</span><div class="small">بە ئینگلیزی بنووسە. هەڵە باوەکانی کورد ئۆفلاین دەدۆزرێنەوە. ئەگەر ئینتەرنێت هەبێت، دەتوانیت بە کوردی بنووسیت و وەرگێڕانەکەی ببینیت.</div></div>
-    <textarea id="t" rows="7" class="en" placeholder="I woke up at..."></textarea><div class="row" style="margin:10px 0"><button class="btn grow" id="ck">✅ پشکنینی هەڵە</button><button class="btn ghost grow" id="tr">🔄 کوردی ← ئینگلیزی</button></div><div id="out"></div>`;
+    <textarea id="t" rows="7" class="en" placeholder="I woke up at..."></textarea><div class="row" style="margin:10px 0"><button class="btn grow" id="ck">✅ پشکنینی هەڵە</button><button class="btn ghost grow" id="tr">🔄 کوردی ← ئینگلیزی</button></div><button class="btn royal" id="tn" style="margin-bottom:10px">🎭 تۆنەکەم گونجاوە؟</button><div id="out"></div>`;
+  $('#tn').onclick = () => { const t = $('#t').value.trim(); if (!t) return; if (typeof toneAnalyze !== 'function') return; sheet(`<b>بۆ کێ دەینووسیت؟</b><div class="chips" style="margin-top:10px">${Object.entries(TONE_CTX).map(([k, v]) => `<button class="pchip" data-tc="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>`, sh => $$('[data-tc]', sh).forEach(b => b.onclick = () => { closeSheet(); $('#out').innerHTML = toneHTML(toneAnalyze(t, b.dataset.tc)); $$('#out [data-say]').forEach(x => x.onclick = () => speak(x.dataset.say)); })); };
   $('#ck').onclick = () => {
     const t = $('#t').value; if (!t.trim()) return;
     const r = checkText(t);
