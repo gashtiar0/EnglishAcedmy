@@ -1,8 +1,65 @@
 /* ===================== EXERCISE ENGINE ===================== */
 // Item types: mcq, build, listen, dictation, speak, match, info
-function distractors(correct, pool, n = 3, key = 'en') {
-  const c = String(correct).toLowerCase();
-  return shuffle(pool.filter(x => String(x[key]).toLowerCase() !== c)).slice(0, n).map(x => x[key]);
+/* Smart distractors: wrong options must look close to the right one (same topic, same words, small changes),
+   so the learner has to really understand — not just spot the only option that mentions "sister". */
+const SWAP_GROUPS = [
+  ['sister', 'brother', 'mother', 'father', 'son', 'daughter', 'wife', 'husband', 'friend', 'cousin', 'uncle', 'aunt', 'grandmother', 'grandfather'],
+  ['his', 'her', 'their', 'my', 'your', 'our'], ['he', 'she'],
+  ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], ['morning', 'afternoon', 'evening', 'night'], ['today', 'tomorrow', 'yesterday'],
+  ['how old', 'how much', 'how many', 'how long', 'how far'], ['what', 'where', 'when', 'who', 'why'],
+  ['big', 'small'], ['old', 'new', 'young'], ['hot', 'cold'], ['cheap', 'expensive'], ['early', 'late'], ['long', 'short'], ['good', 'bad'], ['happy', 'sad', 'tired', 'hungry', 'busy'],
+  ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'twelve', 'twenty', 'thirty'],
+  ['coffee', 'tea', 'water', 'juice', 'milk'], ['bus', 'train', 'taxi', 'car', 'plane'], ['left', 'right'], ['before', 'after'],
+  ['always', 'never', 'sometimes', 'usually', 'often'], ['like', 'love', 'hate', 'want', 'need'], ['buy', 'sell'], ['open', 'close'], ['come', 'go'],
+  ['in', 'on', 'at', 'under'], ['doctor', 'teacher', 'engineer', 'student', 'nurse', 'driver'], ['school', 'hospital', 'market', 'office', 'bank', 'airport'],
+  ['red', 'blue', 'green', 'black', 'white'], ['breakfast', 'lunch', 'dinner'], ['week', 'month', 'year'], ['room', 'house', 'apartment'], ['first', 'second', 'last'],
+  ['can', "can't"], ['is', "isn't"], ['do', "don't"], ['will', "won't"], ['speak', 'read', 'write'], ['eat', 'drink'], ['give', 'take'], ['send', 'bring']
+];
+const GRAMMAR_SWAPS = [[/\bis\b/i, 'are'], [/\bare\b/i, 'is'], [/\bdoes\b/i, 'do'], [/\bdo\b/i, 'does'], [/\bwas\b/i, 'were'], [/\bwere\b/i, 'was'], [/\bhas\b/i, 'have'], [/\bhave\b/i, 'has'], [/\bdid\b/i, 'does'], [/\ban\b/i, 'a'], [/\bam\b/i, 'is'], [/\bthis\b/i, 'these'], [/\bthese\b/i, 'this'], [/\bmuch\b/i, 'many'], [/\bmany\b/i, 'much'], [/\bto\b/i, 'for'], [/\bfor\b/i, 'to']];
+const KU_SWAPS = [['خوشک', 'دایک', 'باوک', 'کوڕ', 'کچ', 'مام', 'خاڵ'], ['ئەمڕۆ', 'سبەینێ', 'دوێنێ'], ['گەورە', 'بچووک'], ['قاوە', 'چا'], ['بەیانی', 'ئێوارە', 'شەو'], ['پاس', 'شەمەندەفەر'], ['چەپ', 'ڕاست'], ['گەرم', 'سارد'], ['هەرزان', 'گران'], ['هەمیشە', 'هەرگیز', 'هەندێکجار'], ['دوو', 'سێ', 'چوار', 'پێنج', 'شەش', 'حەوت', 'هەشت', 'نۆ', 'دە'], ['دکتۆر', 'ئەندازیار'], ['قوتابخانە', 'نەخۆشخانە', 'ئوتێل'], ['کچ', 'کوڕ'], ['دەمەوێت', 'نامەوێت'], ['دەتوانم', 'ناتوانم'], ['هەیە', 'نییە'], ['بەیانیان', 'ئێواران'], ['نانی بەیانی', 'نانی نیوەڕۆ', 'نانی ئێوارە']];
+const isKu = s => /[؀-ۿ]/.test(s);
+const keepCase = (orig, rep) => orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase() ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep;
+const normO = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, '').replace(/\s+/g, ' ').trim();
+function nearVariants(s) {
+  const out = [], ku = isKu(s);
+  if (ku) {
+    // the word must start a word (and short words must also end it), so «دە» never matches inside «نەدەین»
+    for (const g of KU_SWAPS) for (const w of g) { const re = new RegExp('(^|[\\s«(،])' + w + (w.length <= 3 ? '(?=$|[\\s.,!?،؟»)])' : '')); if (re.test(s)) shuffle(g.filter(x => x !== w)).slice(0, 2).forEach(r => out.push({ t: s.replace(re, '$1' + r), k: 'meaning' })); }
+    return out;
+  }
+  for (const g of SWAP_GROUPS) for (const w of g) {
+    const re = new RegExp('\\b' + w.replace(/'/g, "'") + '\\b', 'i'), m = s.match(re);
+    if (m) shuffle(g.filter(x => x !== w)).slice(0, 2).forEach(r => out.push({ t: s.replace(re, keepCase(m[0], r)), k: 'meaning' }));
+  }
+  for (const [re, r] of GRAMMAR_SWAPS) { const m = s.match(re); if (m) out.push({ t: s.replace(re, keepCase(m[0], r)), k: 'grammar' }); }
+  // word order mistake: swap two neighbouring words (not the first)
+  const ws = s.split(' ');
+  const js = []; for (let j = 1; j < ws.length - 1; j++) if (/^[a-z']+$/i.test(ws[j]) && /^[a-z']+$/i.test(ws[j + 1])) js.push(j);
+  if (js.length) { const j = pick(js); const w2 = ws.slice(); [w2[j], w2[j + 1]] = [w2[j + 1], w2[j]]; out.push({ t: w2.join(' '), k: 'order' }); }
+  return out;
+}
+function overlap(a, b) { const A = new Set(normO(a).split(' ')), B = new Set(normO(b).split(' ')); let i = 0; A.forEach(x => B.has(x) && i++); return i / Math.max(1, Math.min(A.size, B.size)) + (Math.abs(A.size - B.size) <= 2 ? .2 : 0); }
+function distractors(correct, pool, n = 3, key = 'en', opts = {}) {
+  const c = normO(correct), seen = new Set([c]), res = [];
+  const add = t => { const k = normO(t); if (!t || seen.has(k)) return false; seen.add(k); res.push(t); return true; };
+  const single = !String(correct).trim().includes(' ');
+  if (!single && !opts.noVariants) {
+    // 1-2 near variants (a changed key word is the best trap), then the most similar real sentences
+    const v = shuffle(nearVariants(String(correct)));
+    const meaning = v.filter(x => x.k === 'meaning'), other = v.filter(x => x.k !== 'meaning');
+    for (const x of meaning) { if (res.length >= Math.min(2, n)) break; add(x.t); }
+    for (const x of other) { if (res.length >= Math.min(2, n)) break; add(x.t); }
+  }
+  const sims = pool.map(x => x[key]).filter(Boolean).filter(t => isKu(t) === isKu(correct) && (single ? !String(t).trim().includes(' ') || String(t).split(' ').length <= 2 : true))
+    .map(t => [t, single ? (String(t)[0] === String(correct)[0] ? .5 : 0) + (Math.abs(String(t).length - String(correct).length) <= 2 ? .4 : 0) + Math.random() * .4 : overlap(t, correct) + Math.random() * .15])
+    .sort((a, b) => b[1] - a[1]).slice(0, 12);
+  if (single) { const g = (isKu(correct) ? KU_SWAPS : SWAP_GROUPS).find(g => g.includes(String(correct).toLowerCase().trim())); if (g) shuffle(g.slice()).forEach(t => res.length < n && add(keepCase(String(correct), t))); }
+  const good = sims.filter(x => single || x[1] >= .55);
+  for (const [t] of shuffle(good.slice(0, 6))) { if (res.length >= n) break; add(t); }
+  if (!single && !opts.noVariants) for (const x of shuffle(nearVariants(String(correct)))) { if (res.length >= n) break; add(x.t); }
+  for (const [t] of sims) { if (res.length >= n) break; add(t); }
+  for (const t of shuffle(pool.map(x => x[key]))) { if (res.length >= n) break; add(t); }
+  return res.slice(0, n);
 }
 const EX = {
   // English sentence → choose Kurdish meaning

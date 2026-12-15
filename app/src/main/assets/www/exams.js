@@ -241,7 +241,7 @@ route('xpart', (scr, p) => {
     const items = [];
     for (const u of shuffle(UNITS.filter(x => levelOK(x.level))).slice(0, 8)) {
       const k = Math.floor(Math.random() * (u.d.length - 1)); const qline = u.d[k][1], right = u.d[k + 1][1];
-      const wrong = shuffle(UNITS.flatMap(x => x.d.map(l => l[1])).filter(x => x !== right)).slice(0, 2);
+      const wrong = distractors(right, UNITS.flatMap(x => x.d.map(l => ({ en: l[1] }))), 2, 'en', { noVariants: true });
       items.push({ type: 'mcq', q: 'گوێ بگرە: باشترین وەڵام کامەیە؟', audio: qline, choices: shuffle([right, ...wrong]), answer: right, enChoices: true });
     }
     session(items, 12);
