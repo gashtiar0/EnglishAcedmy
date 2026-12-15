@@ -69,7 +69,7 @@ route('convo', (scr, p) => {
     if (i >= sc.steps.length) return end();
     const st = sc.steps[i];
     bub(false, `<div class="who en">${esc(sc.who)}</div><div class="t en">${tapWords(st.bot[0])}</div><div class="k">${esc(st.bot[1])}</div>`);
-    await speak(st.bot[0], { pitch: 1.05 });
+    await speak(st.bot[0], { gender: genderOf(sc.who) });
     if (!alive) return;
     $('#ctl').innerHTML = `<div class="card"><div class="small muted">💡 دەتوانیت ئەمانە بڵێیت (یان هەر شتێکی گونجاو):</div>${st.replies.map(r => `<div class="row" style="margin:8px 0"><button class="iconbtn" data-say="${esc(r[0])}" style="width:36px;height:36px;font-size:16px">🔊</button><div><div class="en" style="font-weight:700">${esc(r[0])}</div><div class="small muted">${esc(r[1])}</div></div></div>`).join('')}<button class="mic" id="mic">🎙️</button><div class="heard" id="hd"></div><button class="btn sm ghost" id="rep" style="margin:auto">🔁 دووبارە بیڵێرەوە</button></div>`;
     $('#ctl').scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -142,7 +142,7 @@ route('call', (scr, p) => {
     const st = sc.steps[i];
     $('#sb').innerHTML = subs ? `<div class="en">${esc(st.bot[0])}</div><div class="small" style="opacity:.8">${esc(st.bot[1])}</div><div class="small" style="opacity:.6;margin-top:10px">💡 ${st.replies.map(r => '<span class="en">' + esc(r[0]) + '</span>').join(' / ')}</div>` : '<div style="font-size:40px">🔊</div>';
     if (redraw) return;
-    await speak(st.bot[0], { pitch: 0.95 });
+    await speak(st.bot[0], { gender: genderOf(sc.who) });
     if (!alive) return;
     $('#hd').innerHTML = '<span class="small" style="opacity:.7">🎙️ دەست لە مایکرۆفۆن بدە و وەڵام بدەرەوە</span>';
     $('#mic').onclick = async () => {

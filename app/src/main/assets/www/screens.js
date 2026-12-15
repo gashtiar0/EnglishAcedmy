@@ -197,7 +197,7 @@ route('dialogue', (scr, p) => {
     const l = u.d[k]; $$('.msg').forEach(m => m.classList.remove('speaking')); el.classList.add('speaking');
     const ws = $$('.kw', el); const per = (slow ? 520 : 330);
     let j = 0; const tick = setInterval(() => { ws.forEach(w => w.classList.remove('lit')); if (ws[j]) ws[j].classList.add('lit'); j++; if (j > ws.length) clearInterval(tick); }, per);
-    await speak(l[1], { pitch: l[0] ? 0.82 : 1.18, slow });
+    await speak(l[1], { slow, gender: voiceFor(u.who, l[0]) });
     clearInterval(tick); ws.forEach(w => w.classList.remove('lit')); el.classList.remove('speaking');
   }
   async function play() {
@@ -238,7 +238,7 @@ route('roleplay', (scr, p) => {
     const l = u.d[idx];
     if (l[0] === 0) {
       bubble(idx, false, `<div class="who">${esc(u.who[0])}</div><div class="t en">${tapWords(l[1])}</div><div class="k">${esc(l[2])}</div>`);
-      await speak(l[1], { pitch: 1.15 }); idx++; await sleep(300); step();
+      await speak(l[1], { gender: genderOf(u.who[0]) }); idx++; await sleep(300); step();
     } else {
       $('#ctl').innerHTML = `<div class="card center"><div class="small muted">نۆرەی تۆیە 🎤</div><div class="en ${hideText ? 'hide' : ''}" style="font-size:19px;font-weight:700;margin:6px 0">${esc(l[1])}</div><div class="small">${esc(l[2])}</div><button class="mic" id="mic">🎙️</button><div class="heard" id="hd"></div><div class="row" style="justify-content:center;gap:8px"><button class="btn sm ghost" id="hear">🔊 گوێگرتن</button><button class="btn sm ghost" id="skp">⏭ تێپەڕاندن</button></div></div>`;
       $('#ctl').scrollIntoView({ behavior: 'smooth', block: 'end' });

@@ -127,7 +127,7 @@ route('reels', scr => {
       if (a === 'share') { const t = (r.en || r.right || r.q || (r.lines || []).map(l => l[1]).join('\n')) + '\n' + (r.ku || '') + '\n\n📲 ئەکادیمیای ئینگلیزی'; A ? A.shareText(t) : toast(t); }
     });
   }
-  async function playReel(r) { if (!r.say) return; for (const [t, v] of r.say) { if (!alive || current !== r) break; await speak(t, { pitch: v ? 0.85 : 1.1 }); await sleep(250); } }
+  async function playReel(r) { if (!r.say) return; for (const [t, v] of r.say) { if (!alive || current !== r) break; await speak(t, { gender: r.who ? voiceFor(r.who, v) : (v ? 'm' : 'f') }); await sleep(250); } }
   add(4);
   const io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting && e.intersectionRatio > .6) {
@@ -185,11 +185,12 @@ route('dict', scr => {
 route('word', (scr, p) => {
   const w = p.en; let alive = true;
   const off = DICT_INDEX().find(d => d.en.toLowerCase() === w.toLowerCase());
-  scr.innerHTML = topbar('📖 وشە') + `<div class="card hero"><div class="row between"><div class="en" style="font-size:34px;font-weight:900">${esc(w)}</div><button class="iconbtn" id="sp" style="background:rgba(255,255,255,.2)">🔊</button></div><div id="ph" class="en" style="opacity:.85"></div><div id="ku" style="font-size:20px;margin-top:6px">${esc(p.ku || (off && off.ku) || '')}</div></div>
+  scr.innerHTML = topbar('📖 وشە') + `<div class="wordpic hide" id="wpic"></div><div class="card hero"><div class="row between"><div class="en" style="font-size:34px;font-weight:900">${esc(w)}</div><button class="iconbtn" id="sp" style="background:rgba(255,255,255,.2)">🔊</button></div><div id="ph" class="en" style="opacity:.85"></div><div id="ku" style="font-size:20px;margin-top:6px">${esc(p.ku || (off && off.ku) || '')}</div></div>
     <div class="row"><button class="btn sm ghost grow" id="slow">🐢 هێواش</button><button class="btn sm ghost grow" id="mic">🎙️ بیڵێ</button><button class="btn sm grow" id="sv">⭐ پاشەکەوت</button></div><div class="heard" id="hd" style="margin:8px 0"></div>
     ${off && off.ex ? `<div class="card"><div class="small muted">نموونە</div><div class="en" style="font-size:17px">${tapWords(off.ex)}</div></div>` : ''}
     <div id="online">${online() ? '<div class="spinner"></div>' : '<div class="tip small">📡 بۆ پێناسەی تەواو، دەنگی ڕاستەقینە و هاومانا، ئینتەرنێت پێویستە.</div>'}</div>`;
   $('#sp').onclick = () => speak(w); $('#slow').onclick = () => speak(w, { slow: true }); speak(w);
+  if (w.split(' ').length <= 2) wordImage(w).then(u => { const el = $('#wpic'); if (u && el && alive) { el.style.backgroundImage = `url('${u}')`; el.classList.remove('hide'); } });
   $('#sv').onclick = () => saveWord(w, $('#ku').textContent);
   $('#mic').onclick = async () => { const r = await listen(); if (!r.ok) { $('#hd').textContent = speechErrText(r.err); return; } const b = bestSim(w, r.alts); const pct = Math.round(b.score * 100); $('#hd').innerHTML = markWords(w, b.text) + ' · <b>' + pct + '%</b>'; sfx(pct >= 70 ? 'ok' : 'bad'); };
   if (online()) (async () => {

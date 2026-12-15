@@ -117,8 +117,8 @@ route('session', (scr, p) => {
     $('#chk').onclick = () => { const v = $('#ta').value; const sc = sim(it.answer, v); feedback(sc >= 0.85, it, '<div class="en small" style="margin-top:6px">' + markWords(it.answer, v) + '</div>'); };
   }
   function showSpeak(it) {
-    frame('<div class="ex-q">' + it.q + '</div><div class="row" style="margin:14px 0"><button class="iconbtn" id="sp">🔊</button><div class="en" style="font-size:22px;font-weight:700">' + tapWords(it.en) + '</div></div>' +
-      '<div class="muted">' + esc(it.ku) + '</div><button class="mic" id="mic">🎙️</button><div class="heard" id="heard"><span class="muted small">دەست لە مایکرۆفۆن بدە و بیڵێ</span></div>');
+    frame('<div class="ex-q">' + it.q + '</div><div class="row" style="margin:14px 0"><button class="iconbtn" id="sp">🔊</button><div class="en" style="font-size:22px;font-weight:700">' + (it.hideText ? '<span class="muted">🎧 گوێ بگرە...</span>' : tapWords(it.en)) + '</div></div>' +
+      '<div class="muted">' + esc(it.hideText ? '' : it.ku) + '</div><button class="mic" id="mic">🎙️</button><div class="heard" id="heard"><span class="muted small">دەست لە مایکرۆفۆن بدە و بیڵێ</span></div>');
     $('#sp').onclick = () => speak(it.en); setTimeout(() => speak(it.en), 300);
     const f = foot('<button class="btn ghost" id="skip">ئێستا ناتوانم قسە بکەم</button>');
     $('#skip').onclick = () => { i++; next(); };

@@ -197,16 +197,25 @@ function speak(text, o = {}) {
     const pitch = o.pitch || 1;
     const guard = setTimeout(() => window.__ttsDone(id), 1500 + text.length * 110 / rate);
     ttsWait[id] = () => { clearTimeout(guard); res(); };
-    if (A) { try { A.speak(text, o.accent || S.accent, rate, pitch, id); } catch (e) { window.__ttsDone(id); } }
+    const g = o.gender || '';
+    if (A) {
+      try {
+        if (g && A.speakAs) A.speakAs(text, o.accent || S.accent, rate, 1, id, g); // real male/female voice
+        else A.speak(text, o.accent || S.accent, rate, pitch, id);
+      } catch (e) { window.__ttsDone(id); }
+    }
     else if (window.speechSynthesis) {
       try {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text); u.lang = o.accent || S.accent; u.rate = rate; u.pitch = pitch;
+        const u = new SpeechSynthesisUtterance(text); u.lang = o.accent || S.accent; u.rate = rate; u.pitch = g === 'm' ? 0.8 : g === 'f' ? 1.2 : pitch;
         u.onend = () => window.__ttsDone(id); speechSynthesis.speak(u);
       } catch (e) { window.__ttsDone(id); }
     }
   });
 }
+function genderOf(name) { return (window.FEMALE && FEMALE.has(String(name))) ? 'f' : 'm'; }
+// voice for speaker w of a pair: if both speakers share a gender, the second one gets a different voice
+function voiceFor(who, w) { const g = genderOf(who[w]); return (w === 1 && who.length > 1 && genderOf(who[0]) === g) ? g + '2' : g; }
 function stopSpeak() { try { A ? A.stopSpeak() : speechSynthesis && speechSynthesis.cancel(); } catch (e) {} for (const k in ttsWait) window.__ttsDone(k); }
 
 /* ---------- speech in ---------- */

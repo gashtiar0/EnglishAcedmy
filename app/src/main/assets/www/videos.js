@@ -12,7 +12,11 @@ const CHANNELS = [
   { id: 'UCKgpamMlm872zkGDcBJHYDg', name: 'Learn English with TV Series', lvl: 'B1–C2', flag: '🎬' },
   { id: 'UCKyTokYo0nK2OA-az-sDijA', name: 'VOA Learning English', lvl: 'A2–B2', flag: '🇺🇸' },
   { id: 'UCeTVoczn9NOZA9blls3YgUg', name: 'EnglishClass101', lvl: 'A1–B2', flag: '🌍' },
-  { id: 'UCxJGMJbjokfnr2-s4_RXPxQ', name: 'Speak English With Vanessa', lvl: 'B1–C1', flag: '🇺🇸' }
+  { id: 'UCxJGMJbjokfnr2-s4_RXPxQ', name: 'Speak English With Vanessa', lvl: 'B1–C1', flag: '🇺🇸' },
+  { id: 'UCTRHegh7UqWuKRymXoqzbzA', name: 'Easy English (animated)', lvl: 'A1–B1', flag: '🎨' },
+  { id: 'UCvgLaFuTGGRXl0eyvBRCifA', name: 'Easy English (street interviews)', lvl: 'B1–C1', flag: '🇬🇧' },
+  { id: 'UCZJJTxA36ZPNTJ1WFIByaeA', name: 'Bob the Canadian', lvl: 'A2–B2', flag: '🇨🇦' },
+  { id: 'UCsooa4yRKGN_zEE8iknghZA', name: 'TED-Ed', lvl: 'B2–C2', flag: '💡' }
 ];
 let YT_CACHE = null;
 async function loadTeacherVideos(force) {
@@ -53,7 +57,7 @@ function loadYTApi() {
 function fmtViews(n) { if (!n) return ''; return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n); }
 
 /* ---------- 2. Academy videos: characters ---------- */
-const FEMALE = new Set(['Sara', 'Lana', 'Emma', 'Shilan', 'Lisa', 'Kate', 'Anna', 'Rachel', 'Emily', 'Nina', 'Darya', 'Sophie', 'Olivia', 'Lena', 'Sarah', 'Jess', 'Hana', 'Tara', 'Ronak', 'Nali', 'Avan', 'Rozh', 'Receptionist', 'Clerk', 'Coach', 'Advisor', 'Ayla']);
+const FEMALE = new Set(['Sara', 'Lana', 'Emma', 'Shilan', 'Lisa', 'Kate', 'Anna', 'Rachel', 'Emily', 'Nina', 'Darya', 'Sophie', 'Olivia', 'Lena', 'Sarah', 'Jess', 'Hana', 'Tara', 'Ronak', 'Avan', 'Rozh', 'Receptionist', 'Clerk', 'Coach', 'Advisor', 'Ayla', 'Hiwa', 'Dilan', 'Grand Hotel Reception', 'HR Manager']);
 const SKINS = ['#F2C9A0', '#E0AC7E', '#C68C5E', '#8D5A3B', '#F5D6BA'];
 const HAIRS = ['#1E120B', '#3B2416', '#6B4226', '#B8863B', '#0E0E10', '#7A2E1D'];
 const SHIRTS = ['#2F5BEA', '#D4AF37', '#B83B5E', '#1F8A70', '#6C4AB6', '#E07A2E', '#0F766E', '#9F1239'];
@@ -146,11 +150,11 @@ function videoPlayer(host, video, opts = {}) {
     $h('#vku').textContent = ku || '';
     $h('#ven').classList.toggle('hide', cc === 'ku' || cc === 'none'); $h('#vku').classList.toggle('hide', cc === 'en' || cc === 'none');
   }
-  async function sayKaraoke(en, w, pitch) {
+  async function sayKaraoke(en, w, pitch, voiceOf) {
     const ws = host.querySelectorAll('#ven .kw'); let j = 0; const per = slow ? 540 : 340;
     talk(w, true);
     const t = setInterval(() => { ws.forEach(x => x.classList.remove('lit')); if (ws[j]) ws[j].classList.add('lit'); j++; }, per);
-    await speak(en, { pitch, slow });
+    await speak(en, { slow, gender: voiceFor(video.who, voiceOf != null ? voiceOf : w) });
     clearInterval(t); ws.forEach(x => x.classList.remove('lit')); talk(w, false);
   }
   function card(html) { const c = $h('#vcard'); c.innerHTML = html; c.classList.remove('hide'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
@@ -162,8 +166,8 @@ function videoPlayer(host, video, opts = {}) {
       setSeg(step, 50);
       const s = video.steps[step];
       if (s.t === 'title') { card(`<div class="vc-kicker">${esc(s.sub || '')}</div><div class="vc-title">${esc(s.text)}</div>`); subs('', ''); await sleep(1700); hideCard(); }
-      else if (s.t === 'line') { hideCard(); bubble(s.who, s.en); subs(s.en, s.ku); await sayKaraoke(s.en, twoChars ? s.who : 0, s.who ? 0.82 : 1.15); await sleep(350); }
-      else if (s.t === 'big') { $h('#vbub').className = 'vp-bubble hide'; card(`<div class="vc-big en">${esc(s.en)}</div><div class="vc-ku">${esc(s.ku)}</div>`); subs(s.en, s.ku); await sayKaraoke(s.en, 0, 1.1); await sleep(600); await speak(s.en, { slow: true }); await sleep(500); }
+      else if (s.t === 'line') { hideCard(); bubble(s.who, s.en); subs(s.en, s.ku); await sayKaraoke(s.en, twoChars ? s.who : 0, 1, s.who); await sleep(350); }
+      else if (s.t === 'big') { $h('#vbub').className = 'vp-bubble hide'; card(`<div class="vc-big en">${esc(s.en)}</div><div class="vc-ku">${esc(s.ku)}</div>`); subs(s.en, s.ku); await sayKaraoke(s.en, 0, 1.1); await sleep(600); await speak(s.en, { slow: true, gender: 'f' }); await sleep(500); }
       else if (s.t === 'note') { $h('#vbub').className = 'vp-bubble hide'; card(`<div class="vc-note">${esc(s.ku)}</div>`); subs('', ''); talk(0, true); await sleep(Math.min(5200, 1400 + s.ku.length * 45)); talk(0, false); }
       else if (s.t === 'tip') { $h('#vbub').className = 'vp-bubble hide'; card(`<div class="vc-kicker">${ic('lightbulb', 16)} ئامۆژگاری مامۆستا</div><div class="vc-note">${esc(s.ku)}</div>`); subs('', ''); await sleep(Math.min(6500, 1800 + s.ku.length * 40)); hideCard(); }
       else if (s.t === 'say') {

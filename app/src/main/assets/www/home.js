@@ -7,6 +7,7 @@ function tileHTML(to, icn, t, s, col, badge) {
 const FEATURES = [
   ['فێربوون', [
     ['daily', 'target', 'وانەی ئەمڕۆ', '#D4AF37'], ['course', 'graduation-cap', 'ئاستەکانی A1–C2', '#4C3FD6'], ['videos', 'clapperboard', 'ڤیدیۆ وەک تیکتۆک', '#E11D48'], ['vlib', 'layers', 'کتێبخانەی ڤیدیۆ', '#9333EA'],
+    ['library', 'book', 'کتێبخانە (٣٦٧ کتێب)', '#B45309'], ['exams', 'award', 'IELTS · TOEFL · DET', '#C8102E'], ['pics', 'camera', 'فەرهەنگی وێنەدار', '#0891B2'], ['picquiz', 'eye', 'یاری وێنە', '#16A34A'],
     ['stories', 'book-open', 'چیرۆکی دوو زمانی', '#0EA5E9'], ['grammar', 'puzzle', 'ڕێزمان بە کوردی', '#2563EB'], ['review', 'brain', 'دووبارەکردنەوەی زیرەک', '#7C3AED'], ['placement', 'gauge', 'دیاریکردنی ئاست', '#0F766E']]],
   ['قسەکردن', [
     ['partner', 'message-circle', 'هاوڕێی گفتوگۆ', '#8B5CF6'], ['calls', 'phone', 'پەیوەندی ڕاهێنان', '#16A34A'], ['sounds', 'audio-lines', 'ڕاهێنەری دەربڕین', '#F59E0B'], ['shadow', 'repeat', 'سێبەر (Shadowing)', '#06B6D4'],
@@ -39,7 +40,7 @@ route('home', scr => {
   let ytc = []; try { const c = JSON.parse(localStorage.getItem('ea_yt') || 'null'); if (c) ytc = shuffle(c.items).slice(0, 3); } catch (e) {}
   const mix = ytc.length ? [picks[0], ytc[0], picks[1], ytc[1], picks[2], ytc[2], ...picks.slice(3)] : picks;
   const initial = (S.name || 'E').trim().charAt(0).toUpperCase();
-  const totalFeat = FEATURES.reduce((a, f) => a + f[1].length, 0) + 12;
+  const totalFeat = FEATURES.reduce((a, f) => a + f[1].length, 0) + 14;
   scr.innerHTML = `
   <div>
     <div class="hhead">
@@ -74,6 +75,10 @@ route('home', scr => {
       </div>
     </div>
 
+    <div class="grid2" style="margin-bottom:14px">
+      <button class="spot" id="gx" style="--c1:#7F1D1D;--c2:#C8102E"><span class="sk">${ic('award', 16)} تاقیکردنەوەکان</span><b class="en">IELTS · TOEFL</b><span class="ss en">Duolingo · PTE · Cambridge · TOEIC</span></button>
+      <button class="spot" id="gl" style="--c1:#78350F;--c2:#D97706"><span class="sk">${ic('book', 16)} کتێبخانە</span><b>${ASP_BOOKS.length} کتێبی وێنەدار</b><span class="ss">+ کتێبی کلاسیک و هەواڵی ڕۆژانە</span></button>
+    </div>
     ${due ? `<div class="card tap row" id="rev" style="border-color:rgba(56,189,248,.4)"><div class="iconbtn" style="color:var(--info)">${ic('brain', 22)}</div><div class="grow"><b>${due} وشە و ڕستە چاوەڕێی دووبارەکردنەوەن</b><div class="small muted">ئێستا کاتی گونجاوە بۆ ئەوەی لەبیرت نەچن</div></div></div>` : ''}
 
     <div class="section-title">${ic('sparkles', 20)} هەموو تایبەتمەندییەکان <span class="cnt">${totalFeat}+</span></div>
@@ -95,6 +100,7 @@ route('home', scr => {
   $('#wod').onclick = () => go('word', { en: wod.en, ku: wod.ku });
   $('#wods').onclick = e => { e.stopPropagation(); speak(wod.en); };
   $('#allv').onclick = () => go('videos', {}, { root: true });
+  $('#gx').onclick = () => go('exams'); $('#gl').onclick = () => go('library');
   $$('.vthumb[data-v]').forEach(b => b.onclick = () => go('vplay', { id: b.dataset.v }));
   $$('.vthumb[data-yt]').forEach(b => b.onclick = () => go('videos', { tab: 'teachers' }, { root: true }));
   $$('[data-lv]').forEach(x => x.onclick = () => go('course', { level: x.dataset.lv }));

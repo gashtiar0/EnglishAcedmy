@@ -60,12 +60,52 @@ class Bridge(private val act: MainActivity) {
             val t = tts ?: return@post
             if (!ttsReady) { js("window.__ttsDone && window.__ttsDone(" + JSONObject.quote(id) + ")"); return@post }
             t.language = if (lang == "en-GB") Locale.UK else Locale.US
+            try { t.defaultVoice?.let { dv -> if (dv.locale.language == "en") t.voice = dv } } catch (_: Exception) {}
             t.setSpeechRate(rate)
             t.setPitch(pitch)
             val b = Bundle()
             t.speak(text, TextToSpeech.QUEUE_FLUSH, b, id)
         }
     }
+
+    // Real male / female voices (Google TTS ships several of each); falls back to pitch if none found.
+    private val femaleIds = listOf("sfg", "iob", "iog", "tpc", "tpf", "gba", "gbc", "gbg", "fis", "female")
+    private val maleIds = listOf("iol", "iom", "tpd", "gbb", "gbd", "rjs", "male")
+    private fun pickVoice(lang: String, gender: String, variant: Int = 0): android.speech.tts.Voice? {
+        val t = tts ?: return null
+        val loc = if (lang == "en-GB") Locale.UK else Locale.US
+        val voices = try { t.voices?.toList() ?: emptyList() } catch (e: Exception) { emptyList() }
+        val local = voices.filter { it.locale.language == "en" && !it.isNetworkConnectionRequired }
+        val sameCountry = local.filter { it.locale.country == loc.country }
+        val ids = if (gender == "f") femaleIds else maleIds
+        fun all(list: List<android.speech.tts.Voice>) = list.filter { v -> val n = v.name.lowercase(); ids.any { n.contains(it) } && !(gender == "f" && n.contains("male") && !n.contains("female")) }.sortedBy { it.name }
+        val found = all(sameCountry).ifEmpty { all(local) }.ifEmpty { all(voices.filter { it.locale.language == "en" }) }
+        if (found.isEmpty()) return null
+        return found[if (variant > 0 && found.size > 1) 1 else 0]
+    }
+
+    @JavascriptInterface
+    fun speakAs(text: String, lang: String, rate: Float, pitch: Float, id: String, gender: String) {
+        main.post {
+            val t = tts ?: return@post
+            if (!ttsReady) { js("window.__ttsDone && window.__ttsDone(" + JSONObject.quote(id) + ")"); return@post }
+            t.language = if (lang == "en-GB") Locale.UK else Locale.US
+            // gender is "f"/"m", or "f2"/"m2" for a second, different voice of the same gender
+            val g = gender.take(1)
+            val variant = if (gender.length > 1) 1 else 0
+            val v = if (g == "f" || g == "m") pickVoice(lang, g, variant) else null
+            if (v != null) { try { t.voice = v } catch (_: Exception) {} }
+            // if no distinct voice exists, make the difference with pitch
+            var p = if (v == null && g == "m") pitch * 0.78f else if (v == null && g == "f") pitch * 1.22f else pitch
+            if (variant == 1) p *= if (g == "m") 0.92f else 1.08f
+            t.setSpeechRate(rate)
+            t.setPitch(p)
+            t.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id)
+        }
+    }
+
+    @JavascriptInterface
+    fun hasGenderVoices(): Boolean = pickVoice("en-US", "f") != null && pickVoice("en-US", "m") != null
 
     @JavascriptInterface
     fun stopSpeak() { main.post { tts?.stop() } }
