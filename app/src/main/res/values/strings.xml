@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ئەکادیمیای ئینگلیزی</string>
-    <string name="lock_service_label">ئەکادیمیای ئینگلیزی - کاتی ئەپەکان</string>
+    <string name="app_name">ProfessorAcademy</string>
+    <string name="lock_service_label">ProfessorAcademy - کاتی ئەپەکان</string>
     <string name="lock_service_desc">کاتێک ئەپێکی دیاریکراو (وەک تیکتۆک) دەکەیتەوە، سەرەتا چەند پرسیارێکی ئینگلیزی وەڵام دەدەیتەوە. هیچ زانیارییەک کۆ ناکرێتەوە و هیچ شتێک نانێردرێت.</string>
 </resources>

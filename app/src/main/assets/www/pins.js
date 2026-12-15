@@ -153,7 +153,7 @@ route('pins', (scr, p) => {
       speak(pin.en);
       $('#ps', sh).onclick = () => speak(ex ? ex.en : pin.en);
       $('#psv', sh).onclick = () => saveToBoard(pin);
-      $('#psh', sh).onclick = () => { const t = pin.en + ' = ' + pin.ku + (ex ? '\n' + ex.en : '') + '\n\n📌 ئەکادیمیای ئینگلیزی'; A ? A.shareText(t) : toast(t); };
+      $('#psh', sh).onclick = () => { const t = pin.en + ' = ' + pin.ku + (ex ? '\n' + ex.en : '') + '\n\n📌 ProfessorAcademy'; A ? A.shareText(t) : toast(t); };
       $('#pmic', sh).onclick = async () => { const target = ex && ex.en.length < 90 ? ex.en : pin.en; $('#phd', sh).textContent = '👂 ' + target; const r = await listen(); if (!r.ok) { $('#phd', sh).textContent = speechErrText(r.err); return; } const b = bestSim(target, r.alts), pct = Math.round(b.score * 100); $('#phd', sh).innerHTML = markWords(target, b.text) + ' · <b>' + pct + '%</b>'; sfx(pct >= 70 ? 'ok' : 'bad'); S.stats.speaks++; questProgress('speak'); if (pct >= 70) addXP(2); };
       $('#prel', sh).onclick = () => { closeSheet(); q = pin.en.toLowerCase().split(' ').slice(0, 2).join(' '); $('#pq').value = q; cat = 'all'; reset(); };
     });

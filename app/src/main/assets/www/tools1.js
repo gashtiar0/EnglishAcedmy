@@ -124,7 +124,7 @@ route('reels', scr => {
       if (a === 'like') { b.textContent = b.textContent === '❤️' ? '🤍' : '❤️'; b.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], 300); }
       if (a === 'say') playReel(r);
       if (a === 'save') { const en = r.en || (r.lines && r.lines[0][1]) || r.right || r.answer; const ku = r.ku || (r.lines && r.lines[0][2]) || ''; if (en) saveWord(en, ku); }
-      if (a === 'share') { const t = (r.en || r.right || r.q || (r.lines || []).map(l => l[1]).join('\n')) + '\n' + (r.ku || '') + '\n\n📲 ئەکادیمیای ئینگلیزی'; A ? A.shareText(t) : toast(t); }
+      if (a === 'share') { const t = (r.en || r.right || r.q || (r.lines || []).map(l => l[1]).join('\n')) + '\n' + (r.ku || '') + '\n\n📲 ProfessorAcademy'; A ? A.shareText(t) : toast(t); }
     });
   }
   async function playReel(r) { if (!r.say) return; for (const [t, v] of r.say) { if (!alive || current !== r) break; await speak(t, { gender: r.who ? voiceFor(r.who, v) : (v ? 'm' : 'f') }); await sleep(250); } }

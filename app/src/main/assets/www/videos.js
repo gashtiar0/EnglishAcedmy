@@ -352,11 +352,11 @@ route('videos', (scr, p) => {
       e.stopPropagation(); const a = b.dataset.a;
       if (a === 'like') { b.classList.toggle('liked'); b.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], 300); }
       if (a === 'save') { S.savedVideos = S.savedVideos || []; if (!S.savedVideos.find(x => x.vid === it.yt.vid)) S.savedVideos.unshift(it.yt); save(); toast('ڤیدیۆکە پاشەکەوت کرا'); b.classList.add('liked'); }
-      if (a === 'share') { const t = it.yt.title + '\nhttps://youtu.be/' + it.yt.vid + '\n\n📲 ئەکادیمیای ئینگلیزی'; A ? A.shareText(t) : toast(t); }
+      if (a === 'share') { const t = it.yt.title + '\nhttps://youtu.be/' + it.yt.vid + '\n\n📲 ProfessorAcademy'; A ? A.shareText(t) : toast(t); }
       if (a === 'yt') { const u = 'https://www.youtube.com/watch?v=' + it.yt.vid; A ? A.openUrl(u) : window.open(u); }
       if (a === 'tr') { const out = el.querySelector('[data-tr]'); out.textContent = '...'; const t = await translate(it.yt.title); out.textContent = t || 'وەرگێڕان سەرکەوتوو نەبوو'; }
       if (a === 'savev') saveWord(it.ac.en, it.ac.ku || '');
-      if (a === 'sharev') { const t = it.ac.title + '\n' + it.ac.en + '\n\n📲 ئەکادیمیای ئینگلیزی'; A ? A.shareText(t) : toast(t); }
+      if (a === 'sharev') { const t = it.ac.title + '\n' + it.ac.en + '\n\n📲 ProfessorAcademy'; A ? A.shareText(t) : toast(t); }
     });
   }
   async function activate(el) {

@@ -297,9 +297,9 @@ route('cert', (scr, p) => {
   c.fillStyle = '#CBD5E1'; c.font = '30px Roboto, sans-serif'; c.fillText('has successfully completed level', 540, 390);
   c.fillStyle = L.color; c.font = 'bold 110px Roboto, sans-serif'; c.fillText(p.level, 540, 510);
   c.fillStyle = '#fff'; c.font = '30px Roboto, sans-serif'; c.fillText('Score: ' + (p.score || S.certs[p.level]) + '%   ·   ' + today(), 540, 575);
-  c.fillStyle = '#94A3B8'; c.font = '26px NotoKu, Roboto, sans-serif'; c.fillText('EnglishAcademy · گەشتیار یوسف و تیمی پرۆفیسۆر', 540, 665);
+  c.fillStyle = '#94A3B8'; c.font = '26px NotoKu, Roboto, sans-serif'; c.fillText('ProfessorAcademy · گەشتیار یوسف و تیمی پرۆفیسۆر', 540, 665);
   confetti(140); sfx('win');
-  $('#sh').onclick = () => { const d = cv.toDataURL('image/png'); if (A) A.shareImage(d, 'بڕوانامەی ئاستی ' + p.level + ' لە ئەکادیمیای ئینگلیزی 🎓'); else window.open(d); };
+  $('#sh').onclick = () => { const d = cv.toDataURL('image/png'); if (A) A.shareImage(d, 'بڕوانامەی ئاستی ' + p.level + ' لە ProfessorAcademy 🎓'); else window.open(d); };
 });
 
 /* ---------------- PLACEMENT ---------------- */
@@ -335,7 +335,7 @@ route('placement', scr => {
 route('welcome', scr => {
   $('#nav').classList.add('hide');
   scr.innerHTML = `<div class="center" style="padding-top:40px"><div class="mascot" style="font-size:80px">🎓</div>
-    <h1 style="margin:10px 0 4px">ئەکادیمیای ئینگلیزی</h1><div class="muted">مامۆستای تایبەتی خۆت، هەموو ڕۆژێک ١٠ خولەک</div>
+    <h1 style="margin:10px 0 4px">ProfessorAcademy</h1><div class="muted">مامۆستای تایبەتی خۆت، هەموو ڕۆژێک ١٠ خولەک</div>
     <div class="card" style="margin-top:24px;text-align:start">
       <div class="row" style="margin:6px 0">🎧<span>دیالۆگی ڕاستەقینە بە دەنگی ئینگلیزی</span></div>
       <div class="row" style="margin:6px 0">🎙️<span>بە دەنگی خۆت قسە بکە و نمرە وەربگرە</span></div>

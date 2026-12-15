@@ -190,7 +190,7 @@ class Bridge(private val act: MainActivity) {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 8000
                 c.readTimeout = 10000
-                c.setRequestProperty("User-Agent", "EnglishAcademy/1.0 (Android; Professor Kurdish)")
+                c.setRequestProperty("User-Agent", "ProfessorAcademy/1.0 (Android; Professor Kurdish)")
                 if (accept.isNotEmpty()) c.setRequestProperty("Accept", accept)
                 code = c.responseCode
                 val stream = if (code in 200..299) c.inputStream else c.errorStream

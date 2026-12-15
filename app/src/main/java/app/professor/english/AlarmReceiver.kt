@@ -107,7 +107,7 @@ class AlarmReceiver : BroadcastReceiver() {
             )
             val n = NotificationCompat.Builder(ctx, CH_REM)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("ئەکادیمیای ئینگلیزی")
+                .setContentTitle("ProfessorAcademy")
                 .setContentText(msgs.random())
                 .setAutoCancel(true)
                 .setContentIntent(openApp(ctx, "home", 10))

@@ -353,7 +353,7 @@ route('lock', scr => {
   const sel = new Set(cfg.apps);
   const draw = () => {
     scr.innerHTML = topbar('🔒 کاتی تیکتۆک بەدەستبهێنە') + `<div class="card hero"><b style="font-size:17px">📵 ➜ 🧠 ➜ 📱</b><div class="small" style="opacity:.95;margin-top:4px">کاتێک ئەپێکی دیاریکراو دەکەیتەوە، سەرەتا دەبێت چەند پرسیارێکی ئینگلیزی وەڵام بدەیتەوە. دواتر بۆ ماوەیەک بەبێ پرسیار دەکرێتەوە. کاتی بەفیڕۆچوو دەبێتە کاتی فێربوون!</div></div>
-      <div class="card"><div class="setting"><div class="grow"><b>١. ڕێگەپێدان</b><div class="small muted">${svcOn ? '✅ چالاکە' : 'لە Accessibility دا «ئەکادیمیای ئینگلیزی» چالاک بکە'}</div></div>${svcOn ? '' : '<button class="btn sm" id="en">چالاککردن</button>'}</div>
+      <div class="card"><div class="setting"><div class="grow"><b>١. ڕێگەپێدان</b><div class="small muted">${svcOn ? '✅ چالاکە' : 'لە Accessibility دا «ProfessorAcademy» چالاک بکە'}</div></div>${svcOn ? '' : '<button class="btn sm" id="en">چالاککردن</button>'}</div>
       <div class="setting"><div class="grow"><b>ژمارەی پرسیار</b></div><div class="seg" id="q">${[3, 5, 10].map(n => `<button data-v="${n}" class="${cfg.q == n ? 'on' : ''}">${kuNum(n)}</button>`).join('')}</div></div>
       <div class="setting"><div class="grow"><b>ماوەی کرانەوە (خولەک)</b></div><div class="seg" id="m">${[10, 15, 30, 60].map(n => `<button data-v="${n}" class="${cfg.min == n ? 'on' : ''}">${kuNum(n)}</button>`).join('')}</div></div></div>
       <div class="section-title">٢. ئەپەکان هەڵبژێرە</div>` +
@@ -417,7 +417,7 @@ route('me', scr => {
     <div class="section-title">⚙️</div>
     <button class="list-item tap" style="width:100%" id="st"><div style="font-size:24px">⚙️</div><div class="main" style="text-align:start"><b>ڕێکخستنەکان</b></div><div>◀</div></button>
     <button class="list-item tap" style="width:100%" id="tg"><div style="font-size:24px">✈️</div><div class="main" style="text-align:start"><b>کەناڵی تێلێگرام</b><div class="small muted">پرۆفیسۆر کوردیش</div></div><div>◀</div></button>
-    <div class="center small muted" style="margin:20px 0">ئەکادیمیای ئینگلیزی · دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر</div>`;
+    <div class="center small muted" style="margin:20px 0">ProfessorAcademy · دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر</div>`;
   $('#lg').onclick = () => go('league'); $('#st').onclick = () => go('settings');
   $('#tg').onclick = () => A ? A.openUrl('https://t.me/professorkurdish') : window.open('https://t.me/professorkurdish');
   $$('[data-c]').forEach(b => b.onclick = () => S.certs[b.dataset.c] ? go('cert', { level: b.dataset.c }) : toast('تاقیکردنەوەی کۆتایی ئاستی ' + b.dataset.c + ' لە «هەموو ئاستەکان» تەواو بکە'));
@@ -427,7 +427,7 @@ function shareReport() {
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const c = cv.getContext('2d');
   const g = c.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#4F46E5'); g.addColorStop(1, '#DB2777'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
   c.fillStyle = '#fff'; c.textAlign = 'center';
-  c.font = 'bold 70px NotoKu, Roboto'; c.fillText('ئەکادیمیای ئینگلیزی', 540, 160);
+  c.font = 'bold 70px NotoKu, Roboto'; c.fillText('ProfessorAcademy', 540, 160);
   c.font = 'bold 60px NotoKu, Roboto'; c.fillText(S.name || 'فێرخواز', 540, 290);
   const rows = [['🔥', S.streak + ' days streak'], ['⭐', S.xp + ' XP'], ['📚', Object.keys(S.srs).length + ' words & sentences'], ['🎙️', S.stats.speaks + ' sentences spoken'], ['🏅', 'Level ' + S.level]];
   c.font = '54px Roboto'; rows.forEach((r, k) => c.fillText(r[0] + '  ' + r[1], 540, 470 + k * 130));
@@ -462,7 +462,7 @@ route('settings', scr => {
     $('#rm').onclick = () => { S.reminder.on = !S.reminder.on; save(); syncReminder(); draw(); };
     $('#tm').onchange = e => { const [h, m] = e.target.value.split(':').map(Number); S.reminder.h = h; S.reminder.m = m; save(); syncReminder(); draw(); };
     $('#cl').onclick = () => { S.calls = !S.calls; save(); syncCalls(); draw(); };
-    $('#tts').onclick = () => speak('Hello! Welcome to English Academy. Let\'s learn together.');
+    $('#tts').onclick = () => speak('Hello! Welcome to Professor Academy. Let\'s learn together.');
     $('#plc').onclick = () => go('placement');
     $('#bk').onclick = () => { const t = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); A ? A.shareText('EA-BACKUP:' + t) : prompt('Backup', t); };
     $('#rs').onclick = () => sheet('<b>دەقی Backup لێرە دابنێ</b><textarea id="bt" rows="5" class="en" style="margin:10px 0"></textarea><button class="btn" id="bo">گەڕاندنەوە</button>', sh => { $('#bo', sh).onclick = () => { try { const t = $('#bt', sh).value.trim().replace(/^EA-BACKUP:/, ''); const o = JSON.parse(decodeURIComponent(escape(atob(t)))); if (!o || typeof o.xp !== 'number') throw 0; S = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), o); save(); closeSheet(); toast('✅ گەڕێندرایەوە'); go('home', {}, { root: true }); } catch (e) { toast('دەقەکە دروست نییە'); } }; });

@@ -40,18 +40,18 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk EnglishAcademy.apk
+        run: cp app/build/outputs/apk/release/app-release.apk ProfessorAcademy.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: EnglishAcademy
-          path: EnglishAcademy.apk
+          name: ProfessorAcademy
+          path: ProfessorAcademy.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: EnglishAcademy v1.0.${{ github.run_number }}
-          body: "ئەکادیمیای ئینگلیزی - دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر"
-          files: EnglishAcademy.apk
+          name: ProfessorAcademy v1.0.${{ github.run_number }}
+          body: "ProfessorAcademy - دروستکراوە لەلایەن گەشتیار یوسف و تیمی پرۆفیسۆر"
+          files: ProfessorAcademy.apk
           make_latest: true
