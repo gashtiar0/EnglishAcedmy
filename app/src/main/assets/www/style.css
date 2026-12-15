@@ -408,3 +408,28 @@ body.light .toast { background: #fff; }
 .exl { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; font-size: 28px; background: color-mix(in srgb, var(--ec) 30%, transparent); flex-shrink: 0; }
 .ct { display: inline-block; padding: 2px 4px; margin: 0 1px; border-radius: 6px; font-size: 16px; border: 1.5px solid var(--gold); background: var(--cardS); text-align: left; }
 details summary { cursor: pointer; }
+
+/* ================= PINS (Pinterest-style) ================= */
+.pins-top { position: sticky; top: -18px; z-index: 5; background: linear-gradient(var(--bg) 80%, transparent); margin: -18px -18px 6px; padding: 14px 18px 8px; }
+.masonry { column-count: 2; column-gap: 10px; }
+.pin { display: inline-block; width: 100%; margin: 0 0 10px; break-inside: avoid; border-radius: 20px; overflow: hidden; background: var(--cardS); border: 1px solid var(--line2); text-align: start; position: relative; animation: fadeIn .45s both; }
+.pin:active { transform: scale(.97); }
+.pimgw { position: relative; width: 100%; background: linear-gradient(160deg, #1B1446, #2A1F6E); }
+.pimgw img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pcap { padding: 8px 10px 10px; display: flex; flex-direction: column; line-height: 1.35; }
+.pcap b { font-size: 15px; } .pcap span { font-size: 13px; color: var(--gold); }
+.pin.design { background: linear-gradient(155deg, var(--g1), var(--g2)); color: #fff; border: 1px solid rgba(255,255,255,.12); }
+.pin.design .pd { padding: 16px 14px 18px; position: relative; }
+.pin.design .pd::after { content: ''; position: absolute; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.08); top: -40px; right: -40px; }
+.ptag { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; background: rgba(255,255,255,.16); padding: 2px 9px; border-radius: 99px; }
+.pemo { font-size: 40px; margin: 12px 0 6px; }
+.pbig { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 22px; line-height: 1.25; }
+.pin.tall .pbig { font-size: 24px; }
+.pwrong { font-size: 14px; text-decoration: line-through; opacity: .75; }
+.pnote { font-size: 12.5px; opacity: .8; margin-top: 2px; }
+.pku { color: #FBEBB0; font-size: 14.5px; margin-top: 8px; line-height: 1.5; }
+.pex { font-size: 13px; opacity: .9; margin-top: 10px; line-height: 1.5; border-top: 1px solid rgba(255,255,255,.15); padding-top: 8px; }
+.pinbig { width: 100%; border-radius: 20px; max-height: 340px; object-fit: cover; margin-bottom: 12px; }
+.board { display: block; width: 100%; margin-bottom: 14px; text-align: start; }
+.bcov { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; height: 160px; border-radius: 20px; overflow: hidden; }
+.bcov > div { background: var(--cardS) center/cover; } .bcov > div:first-child { grid-row: span 2; }

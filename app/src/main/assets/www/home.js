@@ -7,7 +7,7 @@ function tileHTML(to, icn, t, s, col, badge) {
 const FEATURES = [
   ['فێربوون', [
     ['daily', 'target', 'وانەی ئەمڕۆ', '#D4AF37'], ['course', 'graduation-cap', 'ئاستەکانی A1–C2', '#4C3FD6'], ['videos', 'clapperboard', 'ڤیدیۆ وەک تیکتۆک', '#E11D48'], ['vlib', 'layers', 'کتێبخانەی ڤیدیۆ', '#9333EA'],
-    ['library', 'book', 'کتێبخانە (٣٦٧ کتێب)', '#B45309'], ['exams', 'award', 'IELTS · TOEFL · DET', '#C8102E'], ['pics', 'camera', 'فەرهەنگی وێنەدار', '#0891B2'], ['picquiz', 'eye', 'یاری وێنە', '#16A34A'],
+    ['pins', 'layers', 'وێنەخانە (وەک پینترێست)', '#E60023'], ['library', 'book', 'کتێبخانە (٣٦٧ کتێب)', '#B45309'], ['exams', 'award', 'IELTS · TOEFL · DET', '#C8102E'], ['pics', 'camera', 'فەرهەنگی وێنەدار', '#0891B2'], ['picquiz', 'eye', 'یاری وێنە', '#16A34A'],
     ['stories', 'book-open', 'چیرۆکی دوو زمانی', '#0EA5E9'], ['grammar', 'puzzle', 'ڕێزمان بە کوردی', '#2563EB'], ['review', 'brain', 'دووبارەکردنەوەی زیرەک', '#7C3AED'], ['placement', 'gauge', 'دیاریکردنی ئاست', '#0F766E']]],
   ['قسەکردن', [
     ['partner', 'message-circle', 'هاوڕێی گفتوگۆ', '#8B5CF6'], ['calls', 'phone', 'پەیوەندی ڕاهێنان', '#16A34A'], ['sounds', 'audio-lines', 'ڕاهێنەری دەربڕین', '#F59E0B'], ['shadow', 'repeat', 'سێبەر (Shadowing)', '#06B6D4'],
@@ -75,6 +75,7 @@ route('home', scr => {
       </div>
     </div>
 
+    <button class="spot wide" id="gp" style="--c1:#7F0016;--c2:#E60023;width:100%;margin-bottom:12px;min-height:96px;flex-direction:row;align-items:center;gap:14px"><div style="font-size:40px">📌</div><div style="display:flex;flex-direction:column;gap:2px"><span class="sk">${ic('layers', 16)} وێنەخانە</span><b>فێربوون بە وێنە، وەک پینترێست</b><span class="ss" style="margin-top:0">هەزاران وێنەی ڕاستەقینە · تابلۆی تایبەت بە خۆت</span></div></button>
     <div class="grid2" style="margin-bottom:14px">
       <button class="spot" id="gx" style="--c1:#7F1D1D;--c2:#C8102E"><span class="sk">${ic('award', 16)} تاقیکردنەوەکان</span><b class="en">IELTS · TOEFL</b><span class="ss en">Duolingo · PTE · Cambridge · TOEIC</span></button>
       <button class="spot" id="gl" style="--c1:#78350F;--c2:#D97706"><span class="sk">${ic('book', 16)} کتێبخانە</span><b>${ASP_BOOKS.length} کتێبی وێنەدار</b><span class="ss">+ کتێبی کلاسیک و هەواڵی ڕۆژانە</span></button>
@@ -100,7 +101,7 @@ route('home', scr => {
   $('#wod').onclick = () => go('word', { en: wod.en, ku: wod.ku });
   $('#wods').onclick = e => { e.stopPropagation(); speak(wod.en); };
   $('#allv').onclick = () => go('videos', {}, { root: true });
-  $('#gx').onclick = () => go('exams'); $('#gl').onclick = () => go('library');
+  $('#gx').onclick = () => go('exams'); $('#gl').onclick = () => go('library'); $('#gp').onclick = () => go('pins');
   $$('.vthumb[data-v]').forEach(b => b.onclick = () => go('vplay', { id: b.dataset.v }));
   $$('.vthumb[data-yt]').forEach(b => b.onclick = () => go('videos', { tab: 'teachers' }, { root: true }));
   $$('[data-lv]').forEach(x => x.onclick = () => go('course', { level: x.dataset.lv }));
