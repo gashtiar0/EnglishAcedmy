@@ -273,6 +273,7 @@ route('write', scr => {
   $('#ck').onclick = () => {
     const t = $('#t').value; if (!t.trim()) return;
     const r = checkText(t);
+    if (typeof logWriting === 'function') { const m = logWriting(t, 'write'); if (m) setTimeout(() => toast('📈 ئاستی شێوازی نووسینت: ' + m.lvl), 800); }
     for (const x of r) S.mistakesLog[x.w] = (S.mistakesLog[x.w] || 0) + 1;
     addXP(5);
     $('#out').innerHTML = r.length ? r.map(x => `<div class="card"><div class="en"><s style="color:var(--bad)">${esc(x.found)}</s> → <b style="color:var(--ok)">${esc(x.r)}</b></div><div class="small">${esc(x.k)}</div></div>`).join('') : '<div class="card center"><div style="font-size:40px">🎉</div><b>هیچ هەڵەیەکی باو نەدۆزرایەوە!</b><div class="small muted">نایابە. دەتوانیت بە دەنگیش بیخوێنیتەوە.</div><button class="btn sm" id="rd" style="margin-top:10px">🔊 خوێندنەوە</button></div>';

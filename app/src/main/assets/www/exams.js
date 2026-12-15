@@ -294,6 +294,7 @@ function textStats(t) {
   return { n: words.length, uniq, ttr: uniq / Math.max(1, words.length), sents: sentences.length, avg: words.length / Math.max(1, sentences.length), linkers, awl, errors, paras: t.split(/\n\s*\n/).filter(x => x.trim()).length };
 }
 function analyseText(t, min, essay) {
+  if (typeof logWriting === "function") try { logWriting(t, "exam"); } catch (e) {}
   const s = textStats(t);
   let band = 4;
   if (s.n >= min) band += 1; else if (s.n >= min * .7) band += .5;

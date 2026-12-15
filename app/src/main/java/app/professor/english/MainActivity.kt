@@ -35,8 +35,18 @@ open class MainActivity : AppCompatActivity() {
     private var cameraUri: Uri? = null
     private var pendingListenLang: String? = null
 
+    // text shared from Chrome, YouTube, news apps... → "share:<text>"
+    private fun sharedRoute(i: Intent?): String? {
+        if (i?.action != Intent.ACTION_SEND) return null
+        val t = i.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+        val s = i.getStringExtra(Intent.EXTRA_SUBJECT) ?: ""
+        i.action = null
+        return "share:" + (if (s.isNotBlank() && !t.contains(s)) s + "\n" + t else t)
+    }
+
     open fun startRoute(): String {
-        val r = intent?.getStringExtra("route") ?: ""
+        sharedRoute(intent)?.let { return it }
+        val r = intent?.getStringExtra("route") ?: """"
         intent?.removeExtra("route")
         return r
     }
@@ -132,6 +142,8 @@ open class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        val sh = sharedRoute(intent)
+        if (sh != null) { bridge.js("window.__route && window.__route(" + JSONObject.quote(sh) + ")"); return }
         val r = intent.getStringExtra("route") ?: return
         intent.removeExtra("route")
         bridge.js("window.__route && window.__route(" + JSONObject.quote(r) + ")")

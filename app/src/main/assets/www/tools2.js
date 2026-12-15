@@ -479,6 +479,7 @@ window.__route = r => {
   if (r.startsWith('gate:')) { GATE = r.slice(5); go('gate', { pkg: GATE }, { root: true }); }
   else if (r.startsWith('call:')) go('call', { id: r.slice(5) }, { root: true });
   else if (r === 'home') go('home', {}, { root: true });
+  else if (r.startsWith('share:')) { if (!stack.length) go('home', {}, { root: true }); go('inbox', { add: r.slice(6) }); }
 };
 window.__resume = () => {
   // another screen (the app-lock gate) may have saved progress meanwhile — reload it

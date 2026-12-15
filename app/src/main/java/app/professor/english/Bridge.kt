@@ -239,6 +239,12 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface
     fun startRoute(): String = act.startRoute()
 
+    @JavascriptInterface
+    fun readClipboard(): String = try {
+        val cm = act.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(act)?.toString() ?: ""
+    } catch (_: Exception) { "" }
+
     // ---------- misc ----------
     @JavascriptInterface
     fun vibrate(ms: Int) {

@@ -512,3 +512,9 @@ body.light .cm.me { background: #D9FDD3; color: #111; }
 .press-meter{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}
 .press-meter i{display:block;height:100%;width:0;background:#D4AF37;transition:width .1s linear}
 .press .heard{color:#fff;text-align:center;direction:ltr}
+.grp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.gp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:var(--card2);border:1px solid var(--line2);transition:.2s}
+.gp.on{border-color:#D4AF37;box-shadow:0 0 0 3px rgba(212,175,55,.25);transform:translateY(-3px)}
+.gp.me{background:rgba(76,63,214,.15)}
+.gp.pulse{animation:gpp .8s ease-in-out infinite alternate}
+@keyframes gpp{from{box-shadow:0 0 0 0 rgba(22,163,74,.6)}to{box-shadow:0 0 0 8px rgba(22,163,74,0);border-color:#16A34A}}
