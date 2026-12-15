@@ -15,6 +15,10 @@ const FEATURES = [
   ['یاری و پێشبڕکێ', [
     ['rain', 'cloud-rain', 'بارانی وشە', '#3B82F6'], ['duel', 'swords', 'جەنگی دوو کەسی', '#DC2626'], ['league', 'trophy', 'لیگی هەفتانە', '#D4AF37'], ['verbs', 'refresh-cw', 'فرمانە نائاساییەکان', '#14B8A6'],
     ['reels', 'sparkles', 'کارتی خێرا', '#DB2777'], ['trivia', 'circle-help', 'پرسیاری جیهانی', '#EA580C'], ['camera', 'camera', 'کامێرای جادوویی', '#7C3AED'], ['wiki', 'globe', 'خوێندنەوەی ڕاستەقینە', '#059669']]],
+  ['نوێترین 🔥', [
+    ['challenge', 'target', 'چالێنجی ڕۆژانە', '#E11D48'], ['event', 'calendar', 'بۆنەی هەفتانە', '#0EA5E9'], ['spin', 'sparkles', 'چەرخی بەخت', '#D4AF37'], ['million', 'trophy', 'کێ دەبێتە ملیۆنێر؟', '#7C3AED'],
+    ['adventure', 'map-pin', 'چیرۆکی هەڵبژاردن', '#059669'], ['chat', 'message-circle', 'چاتی ئینگلیزی', '#16A34A'], ['memory', 'layers', 'یاری یادەوەری', '#DB2777'], ['speed', 'timer', 'خێرایی ٦٠ چرکە', '#EA580C'],
+    ['stickers', 'award', 'ئەلبومی ستیکەر', '#CA8A04'], ['report', 'chart-column', 'ڕاپۆرتی هەفتانە', '#2563EB']]],
   ['نوێ ✨', [
     ['podcast', 'headphones', 'پۆدکاست', '#7C3AED'], ['wordle', 'gamepad-2', 'Wordle ئینگلیزی', '#16A34A'], ['scramble', 'shuffle', 'وشەی تێکەڵ', '#EA580C'], ['spelling', 'pen-line', 'ڕێنووس (Spelling Bee)', '#CA8A04'],
     ['numbers', 'calendar', 'ژمارە، نرخ و کات', '#0284C7'], ['twisters', 'audio-lines', 'زمانگیرە', '#DB2777'], ['phrasebook', 'plane', 'ڕستەی گەشت و فریاکەوتن', '#DC2626'], ['speaktr', 'languages', 'وەرگێڕانی دەنگی', '#9333EA'],
@@ -44,7 +48,7 @@ route('home', scr => {
   let ytc = []; try { const c = JSON.parse(localStorage.getItem('ea_yt') || 'null'); if (c) ytc = shuffle(c.items).slice(0, 3); } catch (e) {}
   const mix = ytc.length ? [picks[0], ytc[0], picks[1], ytc[1], picks[2], ytc[2], ...picks.slice(3)] : picks;
   const initial = (S.name || 'E').trim().charAt(0).toUpperCase();
-  const totalFeat = FEATURES.reduce((a, f) => a + f[1].length, 0) + 14;
+  const totalFeat = FEATURES.reduce((a, f) => a + f[1].length, 0) + 16;
   scr.innerHTML = `
   <div>
     <div class="hhead">
@@ -67,6 +71,7 @@ route('home', scr => {
       <button class="btn" style="margin-top:16px">${ic(dailyDone ? 'refresh-cw' : 'play', 20)} ${dailyDone ? 'وانەیەکی تر' : 'دەستپێبکە'}</button>
     </div>
 
+    ${freshCardHTML()}
     <div class="section-title">${ic('clapperboard', 20)} ڤیدیۆکانی ئەمڕۆ <button class="cnt" id="allv">هەمووی ◀</button></div>
     <div class="vrow">${videoThumbs(mix)}</div>
 
@@ -109,7 +114,7 @@ route('home', scr => {
   $$('.vthumb[data-v]').forEach(b => b.onclick = () => go('vplay', { id: b.dataset.v }));
   $$('.vthumb[data-yt]').forEach(b => b.onclick = () => go('videos', { tab: 'teachers' }, { root: true }));
   $$('[data-lv]').forEach(x => x.onclick = () => go('course', { level: x.dataset.lv }));
-  bindFeatures(scr);
+  bindFeatures(scr); bindFresh(scr);
   setTimeout(() => { const t = $('#tutor'); if (t) t.classList.remove('talk'); }, 2600);
   // refresh teacher videos in the background so the home row and feed are ready
   if (online()) loadTeacherVideos();

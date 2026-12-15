@@ -41,6 +41,7 @@ function save() {
 /* ---------- XP, streak, quests ---------- */
 function addXP(n) {
   const d = today();
+  if (S.doubleDay === d) n *= 2; // double-XP day from the daily wheel
   S.xp += n; S.xpByDay[d] = (S.xpByDay[d] || 0) + n;
   touchStreak();
   questProgress('xp', n);
@@ -57,8 +58,17 @@ function touchStreak() {
 }
 function streakAlive() {
   const y = new Date(); y.setDate(y.getDate() - 1);
-  if (S.lastDay !== today() && S.lastDay !== today(y)) S.streak = 0;
+  if (S.lastDay !== today() && S.lastDay !== today(y) && S.streak > 0) {
+    // a streak freeze (won on the daily wheel) saves one missed day
+    const y2 = new Date(); y2.setDate(y2.getDate() - 2);
+    if ((S.freezes || 0) > 0 && S.lastDay === today(y2)) { S.freezes--; S.lastDay = today(y); setTimeout(() => toast('❄️ پاراستنی زنجیرە بەکارهات — زنجیرەکەت پارێزرا!', 3500), 1200); save(); }
+    else S.streak = 0;
+  }
 }
+// deterministic random for "content of the day / week" (same for the whole day, new every day)
+function seeded(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function dayNum() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); }
+function seededPick(arr, rnd) { return arr[Math.floor(rnd() * arr.length)]; }
 const QUEST_POOL = [
   { id: 'xp', t: '{n} XP کۆبکەرەوە', n: 50, icon: '⭐' },
   { id: 'lesson', t: '{n} وانە تەواو بکە', n: 2, icon: '📘' },
