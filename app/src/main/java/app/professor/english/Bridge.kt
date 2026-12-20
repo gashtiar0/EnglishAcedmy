@@ -219,6 +219,35 @@ class Bridge(private val act: MainActivity) {
         }.start()
     }
 
+    // general request (POST/GET with headers) — used by "find a word in videos" (YouTube captions)
+    @JavascriptInterface
+    fun httpRequest(url: String, id: String, method: String, body: String, headersJson: String) {
+        Thread {
+            var res: String? = null
+            var code = 0
+            try {
+                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 9000
+                c.readTimeout = 12000
+                c.requestMethod = if (method == "POST") "POST" else "GET"
+                try {
+                    val h = JSONObject(if (headersJson.isBlank()) "{}" else headersJson)
+                    h.keys().forEach { k -> c.setRequestProperty(k, h.getString(k)) }
+                } catch (_: Exception) {}
+                if (method == "POST") {
+                    c.doOutput = true
+                    c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                }
+                code = c.responseCode
+                val stream = if (code in 200..299) c.inputStream else c.errorStream
+                res = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                c.disconnect()
+            } catch (e: Exception) { res = null }
+            val ok = res != null && code in 200..299
+            js("window.__http && window.__http(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(if (ok) res!! else "") + ")")
+        }.start()
+    }
+
     @JavascriptInterface
     fun isOnline(): Boolean {
         return try {

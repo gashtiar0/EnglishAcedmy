@@ -268,6 +268,15 @@ function httpGet(url, accept = 'application/json') {
     try { A.httpGet(url, id, accept); } catch (e) { window.__http(id, false, ''); }
   });
 }
+function httpReq(url, { method = 'GET', body = '', headers = {} } = {}) {
+  return new Promise(res => {
+    if (!A || !A.httpRequest) { fetch(url, { method, headers, body: method === 'POST' ? body : undefined }).then(r => r.ok ? r.text() : null).then(res).catch(() => res(null)); return; }
+    const id = 'h' + (++httpSeq);
+    const guard = setTimeout(() => window.__http(id, false, ''), 25000);
+    httpWait[id] = b => { clearTimeout(guard); res(b); };
+    try { A.httpRequest(url, id, method, body, JSON.stringify(headers)); } catch (e) { window.__http(id, false, ''); }
+  });
+}
 async function httpJSON(url, accept) { const t = await httpGet(url, accept); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
 const NET_CACHE = {};
 async function translate(text, from = 'en', to = 'ckb') {
@@ -340,11 +349,12 @@ async function wordPopup(w) {
   const hit = DICT_INDEX().find(d => norm(d.en) === norm(w)) || DICT_INDEX().find(d => norm(d.en).split(' ')[0] === norm(w) && d.en.split(' ').length === 1);
   sheet('<div class="row between"><div class="en" style="font-size:28px;font-weight:800">' + esc(w) + '</div><button class="iconbtn" id="pp-s">🔊</button></div>' +
     '<div id="pp-ku" style="font-size:20px;margin:8px 0">' + (hit ? esc(hit.ku) : '<span class="muted small">...</span>') + '</div>' +
-    '<div class="row" style="margin-top:12px"><button class="btn sm ghost grow" id="pp-save">⭐ پاشەکەوتکردن</button><button class="btn sm grow" id="pp-more">📖 زیاتر</button></div>',
+    '<div class="row" style="margin-top:12px"><button class="btn sm ghost grow" id="pp-save">⭐ پاشەکەوتکردن</button><button class="btn sm grow" id="pp-more">📖 زیاتر</button></div><button class="btn sm royal" id="pp-vid" style="margin-top:8px">🎬 بیبیستە لە ڤیدیۆ و فیلمەکاندا</button>',
     sh => {
       $('#pp-s', sh).onclick = () => speak(w);
       $('#pp-save', sh).onclick = () => { const ku = $('#pp-ku', sh).textContent; saveWord(w, ku); closeSheet(); };
       $('#pp-more', sh).onclick = () => { closeSheet(); go('word', { en: w, ku: hit ? hit.ku : '' }); };
+      $('#pp-vid', sh).onclick = () => { closeSheet(); go('wordfind', { q: w }); };
     });
   if (!hit) {
     const tr = online() ? await translate(w) : null;

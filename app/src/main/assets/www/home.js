@@ -24,6 +24,7 @@ const FEATURES = [
     ['rain', 'cloud-rain', 'بارانی وشە', '#3B82F6'], ['duel', 'swords', 'جەنگی دوو کەسی', '#DC2626'], ['league', 'trophy', 'لیگی هەفتانە', '#D4AF37'], ['verbs', 'refresh-cw', 'فرمانە نائاساییەکان', '#14B8A6'],
     ['reels', 'sparkles', 'کارتی خێرا', '#DB2777'], ['trivia', 'circle-help', 'پرسیاری جیهانی', '#EA580C'], ['camera', 'camera', 'کامێرای جادوویی', '#7C3AED'], ['wiki', 'globe', 'خوێندنەوەی ڕاستەقینە', '#059669']]],
   ['نوێترین 🔥', [
+    ['wordfind', 'search', 'بیستنی وشە لە ڤیدیۆکاندا', '#DC2626'],
     ['challenge', 'target', 'چالێنجی ڕۆژانە', '#E11D48'], ['event', 'calendar', 'بۆنەی هەفتانە', '#0EA5E9'], ['spin', 'sparkles', 'چەرخی بەخت', '#D4AF37'], ['million', 'trophy', 'کێ دەبێتە ملیۆنێر؟', '#7C3AED'],
     ['adventure', 'map-pin', 'چیرۆکی هەڵبژاردن', '#059669'], ['chat', 'message-circle', 'چاتی ئینگلیزی', '#16A34A'], ['memory', 'layers', 'یاری یادەوەری', '#DB2777'], ['speed', 'timer', 'خێرایی ٦٠ چرکە', '#EA580C'],
     ['stickers', 'award', 'ئەلبومی ستیکەر', '#CA8A04'], ['report', 'chart-column', 'ڕاپۆرتی هەفتانە', '#2563EB']]],
