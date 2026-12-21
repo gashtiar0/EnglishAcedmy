@@ -61,6 +61,7 @@ class Bridge(private val act: MainActivity) {
             if (!ttsReady) { js("window.__ttsDone && window.__ttsDone(" + JSONObject.quote(id) + ")"); return@post }
             val av = if (lang != "en-US" && lang != "en-GB") accentVoice(lang) else null
             if (av != null) { try { t.voice = av } catch (_: Exception) {} }
+            else if (!lang.startsWith("en")) { try { t.language = Locale.forLanguageTag(lang) } catch (_: Exception) {} }
             else {
                 t.language = if (lang == "en-GB") Locale.UK else Locale.US
                 try { t.defaultVoice?.let { dv -> if (dv.locale.language == "en") t.voice = dv } } catch (_: Exception) {}
@@ -91,8 +92,11 @@ class Bridge(private val act: MainActivity) {
     // a voice for a regional English (en-AU, en-IN, en-NG, en-IE...), preferring offline voices
     private fun accentVoice(lang: String): android.speech.tts.Voice? = try {
         val want = Locale.forLanguageTag(lang)
-        tts?.voices?.filter { it.locale.language == "en" && it.locale.country == want.country && !it.features.contains("notInstalled") }
-            ?.sortedBy { (if (it.isNetworkConnectionRequired) 1 else 0) }?.firstOrNull()
+        val same = tts?.voices?.filter { it.locale.language == want.language && !it.features.contains("notInstalled") } ?: emptyList()
+        val exact = same.filter { want.country.isEmpty() || it.locale.country == want.country }
+        // English accents must match the country; other languages (Iraqi Arabic) take any voice of that language
+        val pool = if (exact.isNotEmpty() || want.language == "en") exact else same
+        pool.sortedBy { if (it.isNetworkConnectionRequired) 1 else 0 }.firstOrNull()
     } catch (_: Exception) { null }
 
     @JavascriptInterface
@@ -278,6 +282,13 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface
     fun loadState(): String = Prefs.of(act).getString("state", "") ?: ""
+
+    // one saved state per learning language (state = English, state_ar = Iraqi Arabic) + the chosen language
+    @JavascriptInterface
+    fun saveStateKey(key: String, s: String) { if (key.matches(Regex("[a-z_]{1,20}"))) Prefs.of(act).edit().putString(key, s).commit() }
+
+    @JavascriptInterface
+    fun loadStateKey(key: String): String = if (key.matches(Regex("[a-z_]{1,20}"))) Prefs.of(act).getString(key, "") ?: "" else ""
 
     @JavascriptInterface
     fun startRoute(): String = act.startRoute()

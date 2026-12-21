@@ -17,14 +17,20 @@ const SWAP_GROUPS = [
 ];
 const GRAMMAR_SWAPS = [[/\bis\b/i, 'are'], [/\bare\b/i, 'is'], [/\bdoes\b/i, 'do'], [/\bdo\b/i, 'does'], [/\bwas\b/i, 'were'], [/\bwere\b/i, 'was'], [/\bhas\b/i, 'have'], [/\bhave\b/i, 'has'], [/\bdid\b/i, 'does'], [/\ban\b/i, 'a'], [/\bam\b/i, 'is'], [/\bthis\b/i, 'these'], [/\bthese\b/i, 'this'], [/\bmuch\b/i, 'many'], [/\bmany\b/i, 'much'], [/\bto\b/i, 'for'], [/\bfor\b/i, 'to']];
 const KU_SWAPS = [['خوشک', 'دایک', 'باوک', 'کوڕ', 'کچ', 'مام', 'خاڵ'], ['ئەمڕۆ', 'سبەینێ', 'دوێنێ'], ['گەورە', 'بچووک'], ['قاوە', 'چا'], ['بەیانی', 'ئێوارە', 'شەو'], ['پاس', 'شەمەندەفەر'], ['چەپ', 'ڕاست'], ['گەرم', 'سارد'], ['هەرزان', 'گران'], ['هەمیشە', 'هەرگیز', 'هەندێکجار'], ['دوو', 'سێ', 'چوار', 'پێنج', 'شەش', 'حەوت', 'هەشت', 'نۆ', 'دە'], ['دکتۆر', 'ئەندازیار'], ['قوتابخانە', 'نەخۆشخانە'], ['کچ', 'کوڕ'], ['دەمەوێت', 'نامەوێت'], ['دەتوانم', 'ناتوانم'], ['هەیە', 'نییە'], ['بەیانیان', 'ئێواران'], ['نانی بەیانی', 'نانی نیوەڕۆ', 'نانی ئێوارە']];
-const isKu = s => /[؀-ۿ]/.test(s);
+const isKu = s => /[ێۆڵڕەیک]/.test(s) || (window.APP_LANG !== 'ar' && /[\u0600-\u06FF]/.test(s));
+const isArT = s => window.APP_LANG === 'ar' && /[\u0600-\u06FF]/.test(s) && !isKu(s);
+// Iraqi Arabic: words that are easy to confuse, so wrong options stay close to the right one
+const AR_SWAPS = [['آني', 'انت', 'هو', 'هي', 'احنا'], ['اليوم', 'باچر', 'البارحة', 'هسه'], ['هواية', 'شوية'], ['اخ', 'اخت', 'ام', 'اب'], ['ابوي', 'امي', 'اخوي', 'اختي'], ['شنو', 'وين', 'شوكت', 'ليش', 'منو', 'شلون'],
+  ['واحد', 'اثنين', 'ثلاثة', 'اربعة', 'خمسة', 'عشرة'], ['اريد', 'احب', 'اكدر'], ['يمين', 'يسار'], ['غالي', 'رخيص'], ['حار', 'بارد'], ['فرحان', 'زعلان', 'تعبان', 'مضوج'], ['اكو', 'ماكو'], ['زين', 'خوش', 'حلو'],
+  ['الصبح', 'العصر', 'بالليل'], ['السوق', 'البيت', 'الشغل', 'الجامعة'], ['چاي', 'ماي', 'لبن'], ['اشتري', 'ابيع'], ['اروح', 'اجي'], ['صغير', 'چبير'], ['قريب', 'بعيد'], ['تعال', 'روح']];
 const keepCase = (orig, rep) => orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase() ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep;
 const normO = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, '').replace(/\s+/g, ' ').trim();
 function nearVariants(s) {
-  const out = [], ku = isKu(s);
+  const out = [], ku = isKu(s) || isArT(s);
   if (ku) {
+    const groups = isArT(s) ? AR_SWAPS : KU_SWAPS;
     // the word must start a word (and short words must also end it), so «دە» never matches inside «نەدەین»
-    for (const g of KU_SWAPS) for (const w of g) { const re = new RegExp('(^|[\\s«(،])' + w + (w.length <= 3 ? '(?=$|[\\s.,!?،؟»)])' : '')); if (re.test(s)) shuffle(g.filter(x => x !== w)).slice(0, 2).forEach(r => out.push({ t: s.replace(re, '$1' + r), k: 'meaning' })); }
+    for (const g of groups) for (const w of g) { const re = new RegExp('(^|[\\s«(،])' + w + (w.length <= 3 ? '(?=$|[\\s.,!?،؟»)])' : '')); if (re.test(s)) shuffle(g.filter(x => x !== w)).slice(0, 2).forEach(r => out.push({ t: s.replace(re, '$1' + r), k: 'meaning' })); }
     return out;
   }
   for (const g of SWAP_GROUPS) for (const w of g) {
@@ -65,7 +71,7 @@ const EX = {
   // English sentence → choose Kurdish meaning
   meaning(s, pool) { return { type: 'mcq', q: 'ماناکەی چییە؟', en: s.en, say: s.en, choices: shuffle([s.ku, ...distractors(s.ku, pool, 3, 'ku')]), answer: s.ku, ku: s.ku, item: s }; },
   // Kurdish sentence → choose English
-  translate(s, pool) { return { type: 'mcq', q: 'بە ئینگلیزی چۆن دەڵێیت؟', sub: s.ku, choices: shuffle([s.en, ...distractors(s.en, pool)]), answer: s.en, enChoices: true, item: s }; },
+  translate(s, pool) { return { type: 'mcq', q: 'بە ' + (window.LNAME ? LNAME() : 'ئینگلیزی') + ' چۆن دەڵێیت؟', sub: s.ku, choices: shuffle([s.en, ...distractors(s.en, pool)]), answer: s.en, enChoices: true, item: s }; },
   build(s) {
     const words = s.en.split(' ');
     const extra = shuffle(['the', 'is', 'do', 'a', 'are', 'to', 'it', 'my', 'have', 'not'].filter(w => !words.map(x => x.toLowerCase()).includes(w))).slice(0, Math.min(3, Math.max(1, 8 - words.length)));

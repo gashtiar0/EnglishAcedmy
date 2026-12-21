@@ -336,21 +336,24 @@ route('welcome', scr => {
   $('#nav').classList.add('hide');
   scr.innerHTML = `<div class="center" style="padding-top:40px"><div class="mascot" style="font-size:80px">🎓</div>
     <h1 style="margin:10px 0 4px">ProfessorAcademy</h1><div class="muted">مامۆستای تایبەتی خۆت، هەموو ڕۆژێک ١٠ خولەک</div>
+    <div class="small muted" style="margin:22px 0 8px;font-weight:700">دەتەوێت فێری کام زمان ببیت؟</div>
+    <div class="grid2" id="lp">${Object.values(LANGS).map(L => `<button class="card tap langc ${L.id === APP_LANG ? 'on' : ''}" data-l="${L.id}" style="margin:0"><div style="font-size:42px">${L.flag}</div><b style="font-size:17px">${L.name}</b><div class="small muted">${L.native}</div></button>`).join('')}</div>
     <div class="card" style="margin-top:24px;text-align:start">
-      <div class="row" style="margin:6px 0">🎧<span>دیالۆگی ڕاستەقینە بە دەنگی ئینگلیزی</span></div>
+      <div class="row" style="margin:6px 0">🎧<span>دیالۆگی ڕاستەقینە بە دەنگی ${LNAME()}</span></div>
       <div class="row" style="margin:6px 0">🎙️<span>بە دەنگی خۆت قسە بکە و نمرە وەربگرە</span></div>
-      <div class="row" style="margin:6px 0">🎬<span>ڕیلزی فێربوون وەک تیکتۆک</span></div>
-      <div class="row" style="margin:6px 0">📞<span>پەیوەندی تەلەفۆنی ڕاهێنان</span></div>
-      <div class="row" style="margin:6px 0">🏆<span>ئاستەکانی A1 تا C2 و بڕوانامە</span></div>
+      <div class="row" style="margin:6px 0">🎬<span>${IS_AR ? "بیستنی هەر وشەیەک لە ڤیدیۆی ڕاستەقینەی عێراقیدا" : "ڕیلزی فێربوون وەک تیکتۆک"}</span></div>
+      <div class="row" style="margin:6px 0">${IS_AR ? "📐<span>ڕێزمانی عێراقی بە زمانی کوردی</span>" : "📞<span>پەیوەندی تەلەفۆنی ڕاهێنان</span>"}</div>
+      <div class="row" style="margin:6px 0">🏆<span>${IS_AR ? 'ئاستەکانی A1 تا B1 بە شێوەزاری بەغدادی' : 'ئاستەکانی A1 تا C2 و بڕوانامە'}</span></div>
     </div>
     <input id="nm" placeholder="ناوت چییە؟" style="margin:10px 0 14px;text-align:center;font-size:18px">
     <div class="small muted" style="margin-bottom:8px">ئامانجی ڕۆژانە</div>
     <div class="seg" style="justify-content:center;margin-bottom:22px" id="gl"><button data-g="20">٥ خولەک</button><button data-g="30" class="on">١٠ خولەک</button><button data-g="50">١٥ خولەک</button><button data-g="80">٢٠+ خولەک</button></div>
-    <button class="btn" id="st">🧭 تاقیکردنەوەی ئاست بکە</button>
-    <button class="btn ghost" id="beg" style="margin-top:10px">لە سەرەتاوە دەست پێدەکەم</button></div>`;
+    ${IS_AR ? '' : '<button class="btn" id="st">🧭 تاقیکردنەوەی ئاست بکە</button>'}
+    <button class="btn ${IS_AR ? '' : 'ghost'}" id="beg" style="margin-top:10px">لە سەرەتاوە دەست پێدەکەم</button></div>`;
+  $$('#lp [data-l]').forEach(b => b.onclick = () => { if (b.dataset.l !== APP_LANG) { S.name = $('#nm').value.trim() || S.name; setLang(b.dataset.l); } });
   let goal = 30;
   $$('#gl button').forEach(b => b.onclick = () => { $$('#gl button').forEach(x => x.classList.remove('on')); b.classList.add('on'); goal = +b.dataset.g; });
   const fin = () => { S.name = $('#nm').value.trim(); S.goal = goal; S.onboarded = true; save(); try { A && A.requestNotifications(); A && A.setReminder(true, 20, 0); } catch (e) {} };
-  $('#st').onclick = () => { fin(); go('placement', {}, { root: true }); };
+  if ($('#st')) $('#st').onclick = () => { fin(); go('placement', {}, { root: true }); };
   $('#beg').onclick = () => { fin(); go('home', {}, { root: true }); };
 });

@@ -555,3 +555,9 @@ mark.wf-hl{background:linear-gradient(135deg,#D4AF37,#F5D77A);color:#1a1405;bord
 .wf-ctl .iconbtn{color:#fff;background:rgba(255,255,255,.08)}
 .wf-stage .small.muted{color:#aab}
 .wf-stage>.row,.wf-stage>#wx{padding:0 10px 10px;background:#0c0c1a;margin:0}
+/* ===== Iraqi Arabic mode: target-language text is right-to-left, Arabic font ===== */
+.lang-ar .en, .lang-ar .disp.en, .lang-ar input.en, .lang-ar textarea.en { font-family: 'Vazirmatn', sans-serif !important; direction: rtl; unicode-bidi: plaintext; }
+.lang-ar .en { line-height: 1.75; }
+.lang-ar .wf-search input { direction: rtl; text-align: right; }
+.langc { display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 10px; border:2px solid transparent; }
+.langc.on { border-color:#D4AF37; box-shadow:0 0 0 4px rgba(212,175,55,.22); background:linear-gradient(160deg,rgba(212,175,55,.18),rgba(212,175,55,.04)); }

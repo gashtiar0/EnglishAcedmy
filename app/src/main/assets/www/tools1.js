@@ -165,7 +165,7 @@ route('review', scr => {
 
 /* ---------------- DICTIONARY ---------------- */
 route('dict', scr => {
-  scr.innerHTML = `<h2 style="margin:4px 0 12px">📖 فەرهەنگ</h2><input id="q" placeholder="بە ئینگلیزی یان کوردی بگەڕێ..." autocomplete="off">
+  scr.innerHTML = `<h2 style="margin:4px 0 12px">📖 فەرهەنگ</h2><input id="q" placeholder="بە ${window.LNAME ? LNAME() : "ئینگلیزی"} یان کوردی بگەڕێ..." autocomplete="off">
     <div class="row" style="margin:10px 0"><button class="btn sm ghost grow" id="tr">🔄 وەرگێڕ</button><button class="btn sm ghost grow" id="sv">⭐ وشەکانم (${kuNum(S.saved.length)})</button><button class="btn sm ghost grow" id="cam">📷 کامێرا</button></div><div id="res"></div>`;
   const res = $('#res');
   const showList = list => { res.innerHTML = list.slice(0, 60).map(d => `<div class="list-item tap" data-en="${esc(d.en)}" data-ku="${esc(d.ku)}"><button class="iconbtn" data-say="${esc(d.en)}">🔊</button><div class="main"><div class="en">${esc(d.en)}</div><div class="ku">${esc(d.ku)}</div></div><span class="small muted">${esc(d.src || '')}</span></div>`).join('') || '<div class="center muted" style="margin-top:20px">نەدۆزرایەوە</div>'; bind(); };
@@ -236,20 +236,20 @@ route('saved', scr => {
 /* ---------------- TRANSLATOR (online) ---------------- */
 route('translator', scr => {
   let dir = 'ku-en';
-  scr.innerHTML = topbar('🔄 وەرگێڕ') + `<div class="seg" style="margin-bottom:12px" id="dir"><button data-d="ku-en" class="on">کوردی ← ئینگلیزی</button><button data-d="en-ku">English → کوردی</button></div>
+  scr.innerHTML = topbar('🔄 وەرگێڕ') + `<div class="seg" style="margin-bottom:12px" id="dir"><button data-d="ku-en" class="on">کوردی ← ${window.LNAME ? LNAME() : "ئینگلیزی"}</button><button data-d="en-ku">${window.APP_LANG === "ar" ? "عراقي" : "English"} → کوردی</button></div>
     <textarea id="in" rows="4" placeholder="دەقەکە لێرە بنووسە..."></textarea><div class="row" style="margin:10px 0"><button class="btn grow" id="go">وەرگێڕان</button><button class="iconbtn" id="mic">🎙️</button></div><div id="out"></div>
     ${!online() ? '<div class="tip small">📡 وەرگێڕ پێویستی بە ئینتەرنێتە. بەبێ ئینتەرنێت دەتوانیت فەرهەنگی ئۆفلاین بەکاربهێنیت.</div>' : ''}`;
   $$('#dir button').forEach(b => b.onclick = () => { $$('#dir button').forEach(x => x.classList.remove('on')); b.classList.add('on'); dir = b.dataset.d; $('#in').classList.toggle('en', dir === 'en-ku'); });
-  $('#mic').onclick = async () => { if (dir !== 'en-ku') { toast('بۆ دەنگ، ئاراستەی English → کوردی هەڵبژێرە'); return; } const r = await listen(); if (r.ok) $('#in').value = r.alts[0]; else toast(speechErrText(r.err)); };
+  $('#mic').onclick = async () => { if (dir !== 'en-ku') { toast('بۆ دەنگ، ئاراستەی دووەم هەڵبژێرە'); return; } const r = await listen(); if (r.ok) $('#in').value = r.alts[0]; else toast(speechErrText(r.err)); };
   $('#go').onclick = async () => {
     const t = $('#in').value.trim(); if (!t) return;
     if (!online()) { toast('ئینتەرنێت نییە 📡'); return; }
     $('#out').innerHTML = '<div class="spinner"></div>';
-    const [f, to] = dir === 'ku-en' ? ['ckb', 'en'] : ['en', 'ckb'];
+    const TL = window.APP_LANG === 'ar' ? 'ar' : 'en'; const [f, to] = dir === 'ku-en' ? ['ckb', TL] : [TL, 'ckb'];
     const o = await translate(t, f, to);
     if (!o) { $('#out').innerHTML = '<div class="tip">وەرگێڕان سەرکەوتوو نەبوو، دواتر هەوڵبدەرەوە.</div>'; return; }
-    const en = to === 'en' ? o : t, ku = to === 'en' ? t : o;
-    $('#out').innerHTML = `<div class="card"><div class="${to === 'en' ? 'en' : ''}" style="font-size:20px;font-weight:700">${to === 'en' ? tapWords(o) : esc(o)}</div><div class="row" style="margin-top:12px"><button class="btn sm ghost" id="s1">🔊</button><button class="btn sm ghost" id="s2">🎙️ بیڵێ</button><button class="btn sm" id="s3">⭐ پاشەکەوت</button></div><div class="heard" id="hd"></div></div>`;
+    const en = to !== 'ckb' ? o : t, ku = to !== 'ckb' ? t : o;
+    $('#out').innerHTML = `<div class="card"><div class="${to !== 'ckb' ? 'en' : ''}" style="font-size:20px;font-weight:700">${to !== 'ckb' ? tapWords(o) : esc(o)}</div><div class="row" style="margin-top:12px"><button class="btn sm ghost" id="s1">🔊</button><button class="btn sm ghost" id="s2">🎙️ بیڵێ</button><button class="btn sm" id="s3">⭐ پاشەکەوت</button></div><div class="heard" id="hd"></div></div>`;
     $('#s1').onclick = () => speak(en); speak(en);
     $('#s3').onclick = () => saveWord(en, ku);
     $('#s2').onclick = async () => { const r = await listen(); if (!r.ok) { $('#hd').textContent = speechErrText(r.err); return; } const b = bestSim(en, r.alts); $('#hd').innerHTML = markWords(en, b.text) + ' · ' + Math.round(b.score * 100) + '%'; };

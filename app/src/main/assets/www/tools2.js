@@ -440,7 +440,8 @@ route('settings', scr => {
   const draw = () => {
     scr.innerHTML = topbar('⚙️ ڕێکخستنەکان') + `<div class="card">
       <div class="setting"><div class="grow"><b>ناو</b></div><input id="nm" value="${esc(S.name)}" style="width:55%"></div>
-      <div class="setting"><div class="grow"><b>ئەکسێنت</b></div><div class="seg" id="ac"><button data-v="en-US" class="${S.accent === 'en-US' ? 'on' : ''}">🇺🇸 ئەمریکی</button><button data-v="en-GB" class="${S.accent === 'en-GB' ? 'on' : ''}">🇬🇧 بەریتانی</button></div></div>
+      <div class="setting"><div class="grow"><b>🌐 زمانی فێربوون</b><div class="small muted">هەر زمانێک پێشکەوتنی جیای خۆی هەیە</div></div><div class="seg" id="lg">${Object.values(LANGS).map(L => `<button data-l="${L.id}" class="${L.id === APP_LANG ? 'on' : ''}">${L.flag} ${L.id === 'ar' ? 'عێراقی' : 'ئینگلیزی'}</button>`).join('')}</div></div>
+      <div class="setting" style="${IS_AR ? 'display:none' : ''}"><div class="grow"><b>ئەکسێنت</b></div><div class="seg" id="ac"><button data-v="en-US" class="${S.accent === 'en-US' ? 'on' : ''}">🇺🇸 ئەمریکی</button><button data-v="en-GB" class="${S.accent === 'en-GB' ? 'on' : ''}">🇬🇧 بەریتانی</button></div></div>
       <div class="setting"><div class="grow"><b>خێرایی دەنگ</b></div><div class="seg" id="rt">${[[0.75, 'هێواش'], [0.95, 'ئاسایی'], [1.1, 'خێرا']].map(r => `<button data-v="${r[0]}" class="${S.rate == r[0] ? 'on' : ''}">${r[1]}</button>`).join('')}</div></div>
       <div class="setting"><div class="grow"><b>ئامانجی ڕۆژانە</b></div><div class="seg" id="gl">${[20, 30, 50, 80].map(n => `<button data-v="${n}" class="${S.goal == n ? 'on' : ''}">${kuNum(n)}</button>`).join('')}</div></div>
       <div class="setting"><div class="grow"><b>ڕووکاری ڕووناک</b></div><button class="switch ${S.theme === 'light' ? 'on' : ''}" id="th"></button></div>
@@ -449,20 +450,21 @@ route('settings', scr => {
       <div class="setting"><div class="grow"><b>پەیوەندی ڕاهێنانی ڕۆژانە</b></div><button class="switch ${S.calls ? 'on' : ''}" id="cl"></button></div>
       </div>
       <div class="card"><div class="setting tap" id="tts"><div class="grow"><b>🔊 تاقیکردنەوەی دەنگ</b><div class="small muted">ئەگەر دەنگ نییە: Settings › Text-to-speech › Google</div></div></div>
-      <div class="setting tap" id="plc"><div class="grow"><b>🧭 تاقیکردنەوەی ئاست دووبارە</b></div></div>
+      <div class="setting tap" id="plc" style="${IS_AR ? 'display:none' : ''}"><div class="grow"><b>🧭 تاقیکردنەوەی ئاست دووبارە</b></div></div>
       <div class="setting tap" id="bk"><div class="grow"><b>💾 لەبەرگرتنەوەی پێشکەوتن (Backup)</b><div class="small muted">کۆپی بکە و لە شوێنێکی پارێزراو دایبنێ</div></div></div>
       <div class="setting tap" id="rs"><div class="grow"><b>📥 گەڕاندنەوەی Backup</b></div></div>
       <div class="setting tap" id="rst"><div class="grow"><b style="color:var(--bad)">🗑 سڕینەوەی هەموو پێشکەوتن</b></div></div></div>`;
     $('#nm').onchange = e => { S.name = e.target.value.trim(); save(); };
+    $$('#lg button').forEach(b => b.onclick = () => { if (b.dataset.l !== APP_LANG && confirm('زمانی فێربوون بگۆڕدرێت بۆ ' + LANGS[b.dataset.l].name + '؟ پێشکەوتنی ئێستات پارێزراو دەبێت.')) setLang(b.dataset.l); });
     $$('#ac button').forEach(b => b.onclick = () => { S.accent = b.dataset.v; save(); draw(); speak('Hello! How are you today?'); });
-    $$('#rt button').forEach(b => b.onclick = () => { S.rate = +b.dataset.v; save(); draw(); speak('This is my speaking speed.'); });
+    $$('#rt button').forEach(b => b.onclick = () => { S.rate = +b.dataset.v; save(); draw(); speak(IS_AR ? 'هاي سرعة الصوت مالتي.' : 'This is my speaking speed.'); });
     $$('#gl button').forEach(b => b.onclick = () => { S.goal = +b.dataset.v; save(); draw(); });
     $('#th').onclick = () => { S.theme = S.theme === 'light' ? 'dark' : 'light'; applyTheme(); save(); draw(); };
     $('#ku').onclick = () => { S.showKu = !S.showKu; save(); draw(); };
     $('#rm').onclick = () => { S.reminder.on = !S.reminder.on; save(); syncReminder(); draw(); };
     $('#tm').onchange = e => { const [h, m] = e.target.value.split(':').map(Number); S.reminder.h = h; S.reminder.m = m; save(); syncReminder(); draw(); };
     $('#cl').onclick = () => { S.calls = !S.calls; save(); syncCalls(); draw(); };
-    $('#tts').onclick = () => speak('Hello! Welcome to Professor Academy. Let\'s learn together.');
+    $('#tts').onclick = () => speak(IS_AR ? 'هلو! اهلاً بيك بأكاديمية البروفيسور. يلا نتعلم سوية.' : 'Hello! Welcome to Professor Academy. Let\'s learn together.');
     $('#plc').onclick = () => go('placement');
     $('#bk').onclick = () => { const t = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); A ? A.shareText('EA-BACKUP:' + t) : prompt('Backup', t); };
     $('#rs').onclick = () => sheet('<b>دەقی Backup لێرە دابنێ</b><textarea id="bt" rows="5" class="en" style="margin:10px 0"></textarea><button class="btn" id="bo">گەڕاندنەوە</button>', sh => { $('#bo', sh).onclick = () => { try { const t = $('#bt', sh).value.trim().replace(/^EA-BACKUP:/, ''); const o = JSON.parse(decodeURIComponent(escape(atob(t)))); if (!o || typeof o.xp !== 'number') throw 0; S = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), o); save(); closeSheet(); toast('✅ گەڕێندرایەوە'); go('home', {}, { root: true }); } catch (e) { toast('دەقەکە دروست نییە'); } }; });

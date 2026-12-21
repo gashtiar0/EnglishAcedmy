@@ -11,7 +11,14 @@ const YT_ANDROID = { client: { clientName: 'ANDROID', clientVersion: YT_ANDROID_
 const YT_ANDROID_UA = `com.google.android.youtube/${YT_ANDROID_V} (Linux; U; Android 14) gzip`;
 const BROWSER_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 const CC_FILTER = 'EgIoAQ=='; // YouTube search filter: "Subtitles/CC" only
-const WF_SOURCES = {
+const WF_SOURCES_AR = {
+  all: ['🌐', 'هەموو', ['', ' عراقي', ' لهجة عراقية', ' مسلسل عراقي', ' برنامج عراقي', ' بغداد']],
+  movies: ['🎬', 'زنجیرە و فیلمی عێراقی', [' مسلسل عراقي', ' فلم عراقي', ' مقطع مضحك عراقي']],
+  ted: ['🎤', 'وتار و پۆدکاست', [' بودكاست عراقي', ' محاضرة', ' لقاء عراقي']],
+  daily: ['🗣️', 'قسەی ڕۆژانە', [' فلوك عراقي', ' سوالف', ' لقاء بالشارع العراق']],
+  teach: ['👩‍🏫', 'فێرکردن', [' تعلم اللهجة العراقية', ' معنى بالعراقي']]
+};
+const WF_SOURCES_EN = {
   all: ['🌐', 'هەموو', ['', ' english', ' conversation', ' movie scene', ' ted talk', ' interview', ' vlog']],
   movies: ['🎬', 'فیلم و زنجیرە', [' movie scene', ' movie clip', ' tv show scene', ' sitcom scene', ' film quote']],
   ted: ['🎤', 'وتار و TED', [' ted talk', ' tedx', ' speech', ' lecture']],
@@ -19,6 +26,7 @@ const WF_SOURCES = {
   teach: ['👩‍🏫', 'مامۆستاکان', [' english lesson', ' meaning english', ' how to use', ' bbc learning english']]
 };
 
+const WF_SOURCES = window.APP_LANG === 'ar' ? WF_SOURCES_AR : WF_SOURCES_EN;
 /* ---- transcript cache (localStorage, last 40 videos) — also lets you search offline in videos you already found ---- */
 function wfCache() { if (WF.cache) return WF.cache; try { WF.cache = JSON.parse(localStorage.getItem('ea_tr') || '{}'); } catch (e) { WF.cache = {}; } return WF.cache; }
 function wfCachePut(vid, meta, cues) {
@@ -72,14 +80,16 @@ async function ytCaptions(v) {
   const pj = await httpReq('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', { method: 'POST', body: JSON.stringify({ context: YT_ANDROID, videoId: v.id }), headers: { 'Content-Type': 'application/json', 'User-Agent': YT_ANDROID_UA, 'X-YouTube-Client-Name': '3', 'X-YouTube-Client-Version': YT_ANDROID_V } });
   try {
     const tracks = ((JSON.parse(pj || '{}').captions || {}).playerCaptionsTracklistRenderer || {}).captionTracks || [];
-    const en = tracks.filter(t => /^en/.test(t.languageCode));
+    const LC = window.APP_LANG === 'ar' ? /^ar/ : /^en/;
+    const en = tracks.filter(t => LC.test(t.languageCode));
     const tr = en.find(t => t.kind !== 'asr') || en[0];
     if (tr) { const x = await httpReq(tr.baseUrl, { headers: { 'User-Agent': YT_ANDROID_UA } }); if (x) cues = parseTimedText(x); }
   } catch (e) {}
   if (!cues.length && typeof ivInstances === 'function') {
     for (const inst of (v.inst ? [v.inst] : (await ivInstances()).slice(0, 3))) {
       const j = await httpJSON(inst + '/api/v1/captions/' + v.id); const caps = j && j.captions || [];
-      const cap = caps.find(x => /^en/.test(x.language_code || x.languageCode) && !/auto/i.test(x.label)) || caps.find(x => /^en/.test(x.language_code || x.languageCode));
+      const LC2 = window.APP_LANG === 'ar' ? /^ar/ : /^en/;
+      const cap = caps.find(x => LC2.test(x.language_code || x.languageCode) && !/auto/i.test(x.label)) || caps.find(x => LC2.test(x.language_code || x.languageCode));
       if (cap) { const vt = await httpGet(inst + cap.url, 'text/vtt'); if (vt) { cues = parseVTT(vt); break; } }
     }
   }
@@ -88,9 +98,9 @@ async function ytCaptions(v) {
 }
 
 /* ---- find the phrase inside subtitles (also across two lines) ---- */
-const wfNorm = s => ' ' + String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const wfNorm = s => { s = String(s).toLowerCase().replace(/[’‘]/g, "'"); if (window.APP_LANG === 'ar') s = s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/گ/g, 'ك').replace(/چ/g, 'ج'); return ' ' + s.replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' '; };
 function phraseRegex(p) {
-  const n = wfNorm(p).trim(), single = !n.includes(' ');
+  const n = wfNorm(p).trim(), single = !n.includes(' ') && /^[a-z']+$/.test(n);
   const esc2 = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(' ' + esc2 + (single ? "(s|es|ed|d|ing|'s)?" : '') + ' ');
 }
@@ -104,6 +114,7 @@ function findInCues(cues, re) {
 }
 function hlPhrase(text, p) {
   const words = wfNorm(p).trim().split(' '); if (!words[0]) return esc(text);
+  if (window.APP_LANG === 'ar') { const t = esc(text), q = String(p).trim(); const i = t.indexOf(q); return i < 0 ? t : t.slice(0, i) + '<mark class="wf-hl">' + q + '</mark>' + t.slice(i + q.length); }
   const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (words.length === 1 ? "(?:s|es|ed|d|ing|'s)?" : '')).join("[\\s,.!?'\"-]+") + ')', 'ig');
   return esc(text).replace(re, '<mark class="wf-hl">$1</mark>');
 }
@@ -144,7 +155,7 @@ function wfEngine(phrase, src, onHit, onState) {
 /* ---- example sentences from real people (Tatoeba, open licence, many with audio) ---- */
 async function tatoeba(phrase) {
   const q = encodeURIComponent(phrase.includes(' ') ? '"' + phrase + '"' : phrase);
-  const base = 'https://api.tatoeba.org/v1/sentences?lang=eng&sort=relevance&limit=20&include=audios&showtrans=none&q=' + q;
+  const base = 'https://api.tatoeba.org/v1/sentences?lang=' + (window.APP_LANG === 'ar' ? 'ara' : 'eng') + '&sort=relevance&limit=20&include=audios&showtrans=none&q=' + q;
   const a = await httpJSON(base + '&has_audio=yes'), b = (!a || (a.data || []).length < 8) ? await httpJSON(base) : null;
   const all = [...((a && a.data) || []), ...((b && b.data) || [])]; const seen = new Set();
   return all.filter(s => !seen.has(s.id) && seen.add(s.id)).map(s => ({ en: s.text, audio: (s.audios || [])[0] ? (s.audios[0].download_url || 'https://api.tatoeba.org/v1/audios/' + s.audios[0].id + '/file') : '', by: (s.audios || [])[0] ? s.audios[0].author : '' }));
@@ -167,7 +178,7 @@ route('wordfind', (scr, p) => {
   const hist = () => S.wfHist || [];
   const shell = () => {
     scr.innerHTML = topbar('🔎 بیستنی وشە لە ڤیدیۆکاندا') + `
-      <div class="wf-search"><input id="wq" class="en" dir="ltr" placeholder="e.g. break the ice, actually, I'm on my way" value="${esc(phrase)}"><button class="iconbtn" id="wm">${ic('mic', 20)}</button><button class="btn" id="wg" style="width:auto;padding:0 16px">${ic('search', 18)}</button></div>
+      <div class="wf-search"><input id="wq" class="en" dir="${window.APP_LANG === 'ar' ? 'rtl' : 'ltr'}" placeholder="${window.APP_LANG === 'ar' ? 'بۆ نموونە: شلونك، هواية، يمعود' : "e.g. break the ice, actually, I'm on my way"}" value="${esc(phrase)}"><button class="iconbtn" id="wm">${ic('mic', 20)}</button><button class="btn" id="wg" style="width:auto;padding:0 16px">${ic('search', 18)}</button></div>
       <div class="seg" id="wt" style="margin:10px 0">${[['video', '🎬 ڤیدیۆ'], ['sent', '💬 ڕستەی خەڵک'], ['app', '📚 ناو ئەپ']].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div id="wb"></div>`;
     $('#wg').onclick = () => start($('#wq').value);
@@ -176,7 +187,7 @@ route('wordfind', (scr, p) => {
     $$('#wt button').forEach(b => b.onclick = () => { tab = b.dataset.t; $$('#wt button').forEach(x => x.classList.toggle('on', x === b)); body(); });
   };
   const empty = () => {
-    const ideas = ['actually', 'break the ice', "I'm on my way", 'no way', 'figure out', 'to be honest', 'awkward', 'what do you mean', 'make sense', 'I can\'t wait'];
+    const ideas = window.APP_LANG === 'ar' ? ['شلونك', 'هواية', 'يمعود', 'شكو ماكو', 'هسه', 'على راسي', 'ماكو', 'شنو', 'صدگ', 'باچر'] : ['actually', 'break the ice', "I'm on my way", 'no way', 'figure out', 'to be honest', 'awkward', 'what do you mean', 'make sense', 'I can\'t wait'];
     $('#wb').innerHTML = `<div class="card hero"><b style="font-size:17px">گوێ لە خەڵکی ڕاستەقینە بگرە</b><div class="small" style="opacity:.9;margin-top:6px">هەر وشە یان دەستەواژەیەک بنووسە؛ ئەپەکە لە نێو ڤیدیۆکانی یوتیوب (فیلم، زنجیرە، TED، ڤلۆگ، مامۆستا) ئەو چرکەیە دەدۆزێتەوە کە کەسێک دەیڵێت، و ڕاستەوخۆ لەوێوە پەخشی دەکات. دەتوانیت ٢٠ کەسی جیاواز ببیستیت کە هەمان وشە دەڵێن.</div></div>
       ${hist().length ? `<div class="section-title">🕘 گەڕانەکانی پێشوو</div><div class="chips">${hist().slice(0, 12).map(h => `<button class="pchip en" data-h="${esc(h)}">${esc(h)}</button>`).join('')}</div>` : ''}
       <div class="section-title">💡 تاقی بکەرەوە</div><div class="chips">${ideas.map(h => `<button class="pchip en" data-h="${esc(h)}">${esc(h)}</button>`).join('')}</div>`;
@@ -184,7 +195,7 @@ route('wordfind', (scr, p) => {
   };
   function start(q) {
     q = String(q || '').trim().replace(/^["']|["']$/g, ''); if (!q) return;
-    if (/[\u0600-\u06FF]/.test(q)) { toast('بە ئینگلیزی بینووسە'); return; }
+    if (window.APP_LANG !== 'ar' && /[\u0600-\u06FF]/.test(q)) { toast('بە ئینگلیزی بینووسە'); return; }
     phrase = q; S.wfHist = [q].concat(hist().filter(x => x.toLowerCase() !== q.toLowerCase())).slice(0, 30); save(); questProgress('word');
     if ($('#wq')) $('#wq').value = q;
     if (eng) eng.stop(); eng = null; hits = []; cur = 0; destroyPlayer();
@@ -201,7 +212,7 @@ route('wordfind', (scr, p) => {
     const wb = $('#wb');
     wb.innerHTML = `<div class="chips" id="ws" style="margin-bottom:10px">${Object.entries(WF_SOURCES).map(([k, v]) => `<button class="pchip ${k === src ? 'on' : ''}" data-s="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
       <div class="wf-stage"><div class="wf-video" id="wv"><div class="wf-wait"><div class="spinner"></div><div class="small" id="wst">بەدوای «<span class="en">${esc(phrase)}</span>» دەگەڕێم لە ڤیدیۆکاندا...</div></div></div>
-      <div class="wf-cap en" id="wc" dir="ltr"></div>
+      <div class="wf-cap en" id="wc" dir="${window.APP_LANG === 'ar' ? 'rtl' : 'ltr'}"></div>
       <div class="wf-ctl"><button class="iconbtn" id="wprev">${ic('skip-back', 20)}</button><button class="iconbtn" id="wre">${ic('rotate-ccw', 20)}</button><span class="chip en" id="wn" dir="ltr">0 / 0</span><button class="iconbtn" id="wsl">🐢</button><button class="iconbtn" id="wnext">${ic('skip-forward', 20)}</button></div>
       <div class="small muted center" id="wti" style="margin-top:6px"></div>
       <div class="row" style="margin-top:10px"><button class="btn sm ghost grow" id="wku">🔄 وەرگێڕانی ئەم ڕستەیە</button><button class="btn sm ghost grow" id="wsv">⭐ پاشەکەوت</button><button class="btn sm ghost grow" id="wsay">${ic('mic', 16)} دووبارەی بکەرەوە</button></div><div id="wx"></div></div>`;
